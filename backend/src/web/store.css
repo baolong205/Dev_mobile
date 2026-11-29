@@ -1,1 +1,250 @@
-:root{font:17px/1.5 system-ui,sans-serif;color:#133550;background:#eef4f9}*{box-sizing:border-box}main{max-width:34rem;margin:1rem auto;padding:1.2rem;background:white;border-radius:1rem}h1,h2{margin:.6rem 0}h2{font-size:1.25rem}label,input{display:block;width:100%}input,button{font:inherit;padding:.6rem;margin:.3rem 0 .7rem;border-radius:.5rem}input,fieldset{border:1px solid #849caf}button{background:#134d77;border:0;color:white;min-height:44px}button:disabled,fieldset:disabled button{opacity:.5}fieldset button{margin-right:.4rem}dt{font-weight:600}dd{margin:0 0 .4rem}#logout{float:right}#notice{color:#254664}
+@font-face {
+    font-family: Be;
+    src: url('/BeVietnamPro_400Regular.ttf')
+}
+
+@font-face {
+    font-family: Be;
+    font-weight: 600;
+    src: url('/BeVietnamPro_600SemiBold.ttf')
+}
+
+:root {
+    font: 16px/1.55 Be, system-ui, sans-serif;
+    color: #101318;
+    background: #303036
+}
+
+* {
+    box-sizing: border-box
+}
+
+[hidden] {
+    display: none !important
+}
+
+body {
+    margin: 0
+}
+
+body:before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(#0005, transparent 40%, #0003), url('/background.jpg') center/cover;
+    z-index: -1
+}
+
+main {
+    margin: auto;
+    max-width: 38rem;
+    padding: max(1.2rem, env(safe-area-inset-top)) 1rem calc(6rem + env(safe-area-inset-bottom))
+}
+
+#login {
+    margin: 10vh 0
+}
+
+.plate,
+.card,
+#notice:not(:empty) {
+    padding: 1.3rem;
+    margin-bottom: 1rem;
+    border-radius: 24px;
+    background: #fffffff5;
+    box-shadow: 0 8px 22px #18203713
+}
+
+.plate {
+    background: linear-gradient(125deg, #d2dff5, #e3dcf4, #f5d2e0, #f9c3b6);
+    border-radius: 28px
+}
+
+.plate h1 {
+    margin-top: 2rem
+}
+
+.photo {
+    color: white;
+    text-shadow: 0 1px 5px #000a;
+    margin-bottom: 1rem
+}
+
+.brand,
+.facts,
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem
+}
+
+.brand {
+    font-weight: 600;
+    margin-bottom: 1rem
+}
+
+h1,
+h2,
+p {
+    margin: .35rem 0 .7rem
+}
+
+h1 {
+    font-size: 1.65rem
+}
+
+h2 {
+    font-size: 1.1rem
+}
+
+.chip {
+    display: inline-block;
+    background: #ffffffbd;
+    padding: .3rem .7rem;
+    border-radius: 99px;
+    font-size: .8rem
+}
+
+#temp {
+    font-size: 3.2rem;
+    font-weight: 400
+}
+
+.facts {
+    border-bottom: 1px solid #ffffffa6;
+    justify-content: flex-start;
+    padding: .7rem 0;
+    margin-bottom: .6rem
+}
+
+.facts div {
+    flex: 1
+}
+
+.facts b,
+label,
+input {
+    display: block
+}
+
+input,
+button {
+    font: inherit
+}
+
+input {
+    padding: .7rem;
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid #d5d9df;
+    background: #f2f4f7;
+    margin: .3rem 0 1rem
+}
+
+button {
+    min-height: 44px;
+    padding: .55rem .9rem;
+    border-radius: 999px;
+    border: 0;
+    background: #eef0f3;
+    color: #101318;
+    cursor: pointer
+}
+
+.primary,
+button[aria-pressed=true] {
+    background: #101318;
+    color: white
+}
+
+.primary {
+    width: 100%
+}
+
+.actions {
+    justify-content: center;
+    margin: .8rem 0
+}
+
+.actions button,
+#avatar {
+    background: white
+}
+
+.card p {
+    overflow-wrap: anywhere
+}
+
+fieldset {
+    border: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem
+}
+
+legend {
+    font-size: .8rem;
+    margin-bottom: .4rem
+}
+
+button:disabled,
+fieldset:disabled button {
+    opacity: .48;
+    cursor: default
+}
+
+nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(100%, 38rem);
+    background: #fffffff7;
+    display: flex;
+    padding: .35rem .2rem max(.45rem, env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -2px 15px #1111
+}
+
+nav button {
+    flex: 1;
+    background: none;
+    padding: .25rem 0;
+    color: #656a74;
+    font-size: .7rem
+}
+
+nav i {
+    display: block;
+    font: 1.4rem system-ui
+}
+
+nav [aria-current=page] {
+    background: #eef0f3;
+    color: #101318;
+    font-weight: 600
+}
+
+.row {
+    padding: .7rem 0;
+    border-bottom: 1px solid #e8ebef
+}
+
+.row small {
+    display: block;
+    color: #575e68
+}
+
+svg.plot {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #f4f5fa;
+    border-radius: 14px
+}
+
+#notice:empty {
+    display: none
+}

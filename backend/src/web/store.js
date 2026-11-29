@@ -2,6 +2,7 @@
 const el = id => document.getElementById(id);
 const say = text => { el('notice').textContent = text; };
 let socket, admin, reading, leds, broker, pending;
+let session;
 function clearPending() { clearTimeout(pending?.timer); pending = null; }
 function render() {
   const fresh = leds && Date.now() - Date.parse(leds.receivedAt) < 10000;
@@ -13,8 +14,10 @@ function render() {
   el('state').textContent = leds ? `${leds.mode === 'manual' ? 'Thủ công' : 'Tự động'} · Xanh: ${leds.ledGreen?'bật':'tắt'} · Đỏ: ${leds.ledRed?'bật':'tắt'}` : 'Chưa có trạng thái.';
   el('controls').disabled = !admin || !socket?.connected || !broker || !fresh || !!pending;
   for (const button of document.querySelectorAll('[data-led]')) button.disabled = leds?.mode !== 'manual';
+  for (const button of document.querySelectorAll('[data-mode]')) button.setAttribute('aria-pressed',String(button.dataset.mode === leds?.mode));
 }
 function logout(message = '') {
+  session = null; resetTabs();
   socket?.removeAllListeners(); socket?.disconnect(); socket = null;
   clearPending(); admin = broker = false; reading = leds = null;
   el('dashboard').hidden = true; el('login').hidden = false; render(); say(message);
@@ -25,7 +28,7 @@ el('login').onsubmit = async event => {
   try {
     const response = await fetch('/api/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.fromEntries(new FormData(form)))});
     const body = await response.json(); if (!response.ok) throw Error(body.error?.message || 'Đăng nhập thất bại.');
-    const {token,user} = body.data; admin = user.role === 'admin'; form.elements.password.value = '';
+    const {token,user} = body.data; session = {token,user}; admin = user.role === 'admin'; form.elements.password.value = ''; openTab('home');
     // Keep JWT in memory only. Same-origin polling also works without a WebSocket upgrade.
     socket = io({auth:{token},transports:['polling'],autoConnect:false});
     socket.on('connect', render);
