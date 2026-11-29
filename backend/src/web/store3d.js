@@ -11,6 +11,7 @@ function start() {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
   catch { hint.textContent = 'Trình duyệt này không hỗ trợ WebGL nên không hiển thị được mô hình 3D.'; return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const store = createStoreScene();
 
   function resize() {
