@@ -74,11 +74,26 @@ el('login').onsubmit = async event => {
     form.hidden = true; el('dashboard').hidden = false; say(admin ? '' : 'Tài khoản chỉ xem.'); render(); socket.connect();
   } catch (e) { logout(e.message || 'Không thể đăng nhập.'); } finally { button.disabled = false; }
 };
+function sendCommand(cmd) {
+  const req = pending = {id:undefined,timer:setTimeout(() => { clearPending(); say('Không nhận được xác nhận. Kiểm tra trạng thái đèn trước khi thử lại.'); render(); },10000)};
+  render(); say('Đang chờ ESP32 xác nhận…'); socket.emit('led:command',cmd, ack => { if (pending === req) req.id = ack?.requestId; });
+}
 el('controls').onclick = e => {
   const b = e.target.closest('button'); render(); if (!b || b.disabled || el('controls').disabled) return;
   if (b.dataset.mode && b.dataset.mode === leds?.mode) return;
-  const cmd = b.dataset.mode ? {mode:b.dataset.mode} : toggleCommand(b.dataset.led);
-  const req = pending = {id:undefined,timer:setTimeout(() => { clearPending(); say('Không nhận được xác nhận. Kiểm tra trạng thái đèn trước khi thử lại.'); render(); },10000)};
-  render(); say('Đang chờ ESP32 xác nhận…'); socket.emit('led:command',cmd, ack => { if (pending === req) req.id = ack?.requestId; });
+  sendCommand(b.dataset.mode ? {mode:b.dataset.mode} : toggleCommand(b.dataset.led));
+};
+// Cho mô hình 3D (store3d.js) đọc trạng thái và bật/tắt đèn qua cùng đường lệnh, cùng điều kiện khóa.
+window.smartStore = {
+  state() {
+    const fresh = leds && Date.now() - Date.parse(leds.receivedAt) < 10000;
+    return { ledGreen: leds?.ledGreen === true, ledRed: leds?.ledRed === true, motion: reading?.motion === true,
+      temperature: reading?.temperature, online: !!(socket?.connected && fresh), canControl: !el('controls').disabled };
+  },
+  toggle(key) {
+    render();
+    if (el('controls').disabled) { say(el('state').textContent || 'Chưa thể điều khiển đèn lúc này.'); return; }
+    sendCommand(toggleCommand(key));
+  },
 };
 setInterval(() => { if (!el('dashboard').hidden) render(); },1000);

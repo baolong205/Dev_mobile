@@ -7,6 +7,7 @@ import SmartStoreHeader from '../components/SmartStoreHeader';
 import StatusPlate from '../components/StatusPlate';
 import SensorQualityBadge from '../components/SensorQualityBadge';
 import LedControls from '../components/LedControls';
+import Store3D from '../components/Store3D';
 import EnvironmentAlerts from '../components/EnvironmentAlerts';
 import LiveStore from '../components/LiveStore';
 import StoreWatch from '../components/StoreWatch';
@@ -34,6 +35,7 @@ export default function DashboardScreen({ navigation }) {
     </View>
     {alerts.active.length ? <EnvironmentAlerts state={state} navigation={navigation} /> : null}
     <LiveStore state={state} />
+    <Store3D state={state} />
     <LedControls state={state} />
     <StoreWatch />
     <Text style={[styles.photoBody, { fontSize: 12, paddingHorizontal: 4 }]}>Số đo gốc từ ESP32, không tự hiệu chỉnh.</Text>

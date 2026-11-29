@@ -20,7 +20,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.9.5",
     "mqtt": "^5.10.3",
-    "socket.io": "^4.8.4"
+    "socket.io": "^4.8.4",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "aedes": "^0.51.3",

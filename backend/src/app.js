@@ -26,11 +26,14 @@ function createApp(mqttStatus = () => ({ connected: false, subscribed: false }),
   const { auth, lanOnlyWrites = true } = options;
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.static(require('node:path').join(__dirname, 'web'), { setHeaders(res) {
+  const webHeaders = { setHeaders(res) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
-  } }));
+  } };
+  app.use(express.static(require('node:path').join(__dirname, 'web'), webHeaders));
+  // Three.js cho mô hình cửa hàng 3D trên web (CSP không cho tải script từ CDN).
+  app.use('/vendor', express.static(require('node:path').dirname(require.resolve('three')), webHeaders));
   app.set('trust proxy', options.trustProxy ?? false);
   app.use(cors(corsOptions));
   app.use(express.json({ limit: '16kb' }));
