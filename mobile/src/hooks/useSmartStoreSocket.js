@@ -9,6 +9,7 @@ import { normalizeLedState, canControlLed } from '../utils/ledState';
 import { createMotionDetector } from '../utils/motionNotice';
 import { createAvailabilityTracker } from '../utils/deviceAvailability';
 import { describeCommand } from '../utils/liveStore';
+import { createServerClock } from '../utils/serverClock';
 
 export function useSmartStoreSocket() {
   const [reading, setReading] = useState(null);
@@ -25,6 +26,8 @@ export function useSmartStoreSocket() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(CONFIG_ERROR);
   const [socketError, setSocketError] = useState(null);
+  // Giờ đã hiệu chỉnh theo máy chủ: tránh coi dữ liệu là cũ khi đồng hồ điện thoại bị lệch.
+  const clock = useRef(createServerClock());
   const [now, setNow] = useState(Date.now());
   const [ledState, setLedState] = useState(null);
   const [commandPending, setCommandPending] = useState(false);
@@ -95,9 +98,10 @@ export function useSmartStoreSocket() {
     const socket = getSocket();
     const motionDetector = createMotionDetector({ staleMs: STALE_MS });
     const liveReading = value => {
+      if (typeof value?.receivedAt === 'string') clock.current.observe(value.receivedAt);
       acceptReading(value);
       if (AppState.currentState !== 'active') { motionDetector.reset(); return; }
-      const notice = motionDetector.sample(value);
+      const notice = motionDetector.sample(value, clock.current.now());
       if (notice) { setMotionNotice(notice); log('PIR phát hiện chuyển động', notice.receivedAt); }
     };
     const connected = () => {
@@ -150,13 +154,13 @@ export function useSmartStoreSocket() {
       if (socket.connected) connected(); else socket.connect();
     } else setConnection('disconnected');
     void refresh();
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const timer = setInterval(() => setNow(clock.current.now()), 1000);
     const poll = setInterval(() => { void refresh(); }, 15000);
     const subscription = AppState.addEventListener('change', state => {
       motionDetector.reset(); setMotionNotice(null);
       availability.current.reset(); setDeviceNotice(null);
       if (state === 'active') {
-        setNow(Date.now()); if (socket && !socket.connected) socket.connect(); void refresh();
+        setNow(clock.current.now()); if (socket && !socket.connected) socket.connect(); void refresh();
       }
     });
     return () => {

@@ -8,6 +8,19 @@ import { ledToggleCommand } from '../utils/ledState';
 import { useAuth } from '../hooks/AuthContext';
 import { colors as c, fonts as f } from '../constants/theme';
 
+/**
+ * Expo Go cũ gắn context WebGL 2 thật (gl.supportsWebGL2) vào lớp WebGLRenderingContext, nên three ≥ r163
+ * tưởng là WebGL 1 và từ chối. Chỉ khi máy xác nhận có WebGL 2, tạm che lớp đó trong lúc three kiểm tra
+ * (chỉ kiểm tra lúc khởi tạo), rồi trả lại ngay. Máy chỉ có WebGL 1 vẫn báo lỗi như bình thường.
+ */
+function createRenderer(canvas, gl) {
+  const options = { canvas, context: gl, antialias: true, alpha: true };
+  const original = globalThis.WebGLRenderingContext;
+  if (!gl.supportsWebGL2 || typeof original !== 'function' || !(gl instanceof original)) return new THREE.WebGLRenderer(options);
+  globalThis.WebGLRenderingContext = function WebGL1Placeholder() {};
+  try { return new THREE.WebGLRenderer(options); } finally { globalThis.WebGLRenderingContext = original; }
+}
+
 /** Mô hình cửa hàng 3D: kéo để xoay, chạm bóng đèn để bật/tắt; dùng cùng cảnh với trang web. */
 export default function Store3D({ state }) {
   const { reading, ledState, controlReady, commandPending, sendLedCommand } = state;
@@ -55,13 +68,20 @@ export default function Store3D({ state }) {
 
   useEffect(() => () => { cancelAnimationFrame(frame.current); store.current?.dispose(); store.current = null; }, []);
 
+  // Ghi lỗi thật ra log Metro và hiện trên thẻ để biết vì sao máy này không vẽ được.
+  function report(error) {
+    const text = error?.message || String(error);
+    console.warn('[Store3D] Không vẽ được mô hình 3D:', text);
+    setFailed(text);
+  }
   function onContextCreate(gl) {
+    console.log('[Store3D] GL context', { webgl2: gl.supportsWebGL2, width: gl.drawingBufferWidth, height: gl.drawingBufferHeight });
     try {
       const { drawingBufferWidth: width, drawingBufferHeight: height } = gl;
       // three cần một "canvas" tối thiểu; expo-gl chỉ cung cấp context.
       const canvas = { width, height, style: {}, clientWidth: width, clientHeight: height,
         addEventListener() {}, removeEventListener() {}, getContext: () => gl };
-      const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true });
+      const renderer = createRenderer(canvas, gl);
       renderer.setPixelRatio(1); renderer.setSize(width, height, false); renderer.setClearColor(0x000000, 0);
       const scene = createStoreScene();
       scene.resize(width, height);
@@ -70,17 +90,21 @@ export default function Store3D({ state }) {
         motion: reading?.motion === true, temperature: reading?.temperature, online });
       let last = Date.now();
       const loop = () => {
-        frame.current = requestAnimationFrame(loop);
         const now = Date.now(); scene.tick(now - last); last = now;
-        renderer.render(scene.scene, scene.camera); gl.endFrameEXP();
+        try { renderer.render(scene.scene, scene.camera); gl.endFrameEXP(); }
+        catch (error) { report(error); return; }
+        frame.current = requestAnimationFrame(loop);
       };
       loop();
-    } catch { setFailed(true); }
+    } catch (error) { report(error); }
   }
 
   return <Card>
     <Text style={styles.heading}>Cửa hàng 3D</Text>
-    {failed ? <Text style={styles.body}>Thiết bị này không hiển thị được mô hình 3D. Các điều khiển đèn bên dưới vẫn dùng bình thường.</Text>
+    {failed ? <View style={{ gap: 4 }}>
+      <Text style={styles.body}>Thiết bị này không hiển thị được mô hình 3D. Các điều khiển đèn bên dưới vẫn dùng bình thường.</Text>
+      <Text selectable style={[styles.body, { fontSize: 12 }]}>Chi tiết lỗi: {String(failed)}</Text>
+    </View>
       : <View style={s.stage} onLayout={e => { size.current = e.nativeEvent.layout; }} {...responder.panHandlers}
         accessibilityLabel="Mô hình 3D cửa hàng: đèn xanh, đèn đỏ, cảm biến chuyển động và nhiệt kế">
         <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} />

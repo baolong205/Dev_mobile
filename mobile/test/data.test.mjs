@@ -42,3 +42,15 @@ test('system status keeps actual disconnected values and rejects malformed statu
   assert.equal(normalizeStatus(value).mongodb.connected, false);
   assert.equal(normalizeStatus({ mqtt: { connected: true } }), null);
 });
+test('server clock offset makes fresh data fresh even when the phone clock is off', async () => {
+  const { createServerClock } = await import('../src/utils/serverClock.js');
+  const { isStale } = await import('../src/utils/formatSensor.js');
+  const clock = createServerClock();
+  const phone = Date.parse('2026-11-29T10:00:30Z'); // điện thoại nhanh 30 s
+  const server = '2026-11-29T10:00:00.000Z';
+  clock.observe(server, phone + 80); // nhận sau 80 ms trễ mạng
+  assert.equal(isStale({ receivedAt: server }, phone + 1000, 10000), true, 'raw phone time thinks it is stale');
+  assert.equal(isStale({ receivedAt: server }, clock.now(phone + 1000), 10000), false, 'corrected time keeps it fresh');
+  clock.observe('2026-11-29T10:00:02.000Z', phone + 2000 + 400); // mẫu trễ hơn không kéo lệch nhiều
+  assert.ok(Math.abs(clock.offset() - (-30080)) < 100);
+});
