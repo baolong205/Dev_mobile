@@ -17,3 +17,11 @@ test('controls disabled for stale device, socket disconnect, MQTT disconnect', (
   assert.equal(canControlLed({ ...context, state: null }), false);
   assert.equal(canControlLed({ ...context, system: { mqtt: { connected: false, subscribed: false } } }), false);
 });
+test('toggling a light while in AUTO switches to MANUAL and keeps the other light as it is', async () => {
+  const { ledToggleCommand } = await import('../src/utils/ledState.js');
+  const auto = { mode: 'auto', ledGreen: false, ledRed: true };
+  assert.deepEqual(ledToggleCommand(auto, 'ledGreen', true), { mode: 'manual', ledGreen: true, ledRed: true });
+  assert.deepEqual(ledToggleCommand(auto, 'ledRed', false), { mode: 'manual', ledRed: false, ledGreen: false });
+  assert.deepEqual(ledToggleCommand({ mode: 'manual', ledGreen: true, ledRed: false }, 'ledRed', true), { mode: 'manual', ledRed: true });
+  assert.deepEqual(ledToggleCommand(null, 'ledGreen', true), { mode: 'manual', ledGreen: true });
+});

@@ -15,8 +15,11 @@ function plot(target,records,key,label,unit,color) {
   const min=Math.min(...valid), max=Math.max(...valid); row(target,label,`Thấp nhất: ${min} ${unit} · Cao nhất: ${max} ${unit}`);
   const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 320 96');svg.setAttribute('class','plot');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
   let path='',previous=false;
-  values.forEach((v,i)=>{if(!Number.isFinite(v)){previous=false;return;} const x=6+308*i/Math.max(1,values.length-1),y=max===min?48:87-78*(v-min)/(max-min);path+=`${previous?'L':'M'}${x} ${y} `;previous=true;const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','2');dot.setAttribute('fill',color);svg.append(dot);});
-  const line=document.createElementNS(ns,'path');line.setAttribute('d',path);line.setAttribute('stroke',color);line.setAttribute('fill','none');line.setAttribute('stroke-width','2');svg.prepend(line);target.append(svg);
+  let last=null;
+  values.forEach((v,i)=>{if(!Number.isFinite(v)){previous=false;return;} const x=6+308*i/Math.max(1,values.length-1),y=max===min?48:87-78*(v-min)/(max-min);path+=`${previous?'L':'M'}${x} ${y} `;previous=true;last={x,y};});
+  // Chỉ đánh dấu điểm mới nhất (giống app mobile), không vẽ chấm cho mọi điểm.
+  if(last){const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',last.x);dot.setAttribute('cy',last.y);dot.setAttribute('r','3.5');dot.setAttribute('fill','#fff');dot.setAttribute('stroke',color);dot.setAttribute('stroke-width','2');svg.append(dot);}
+  const line=document.createElementNS(ns,'path');line.setAttribute('d',path);line.setAttribute('stroke',color);line.setAttribute('fill','none');line.setAttribute('stroke-width','1.6');line.setAttribute('stroke-linejoin','round');line.setAttribute('stroke-linecap','round');svg.prepend(line);target.append(svg);
 }
 async function openTab(tab) {
   if (!session || !Object.hasOwn(labels,tab)) return;
@@ -34,7 +37,7 @@ async function openTab(tab) {
     if(!res.ok)throw Error();const body=await res.json();if(ticket!==revision)return;
     const records=body.data;target.replaceChildren();if(!records.length)target.textContent='Chưa có dữ liệu.';
     if(tab==='history'){records.forEach(r=>row(target,`${measure(r.temperature,'°C')} · ${measure(r.humidity,'%')}`,new Date(r.receivedAt).toLocaleString('vi-VN')));el('page').textContent=`${page} / ${Math.max(body.totalPages,1)}`;el('prev').disabled=page<=1;el('next').disabled=page>=body.totalPages;}
-    if(tab==='charts'&&records.length){records.reverse();plot(target,records,'temperature','Nhiệt độ','°C','#a85023');plot(target,records,'humidity','Độ ẩm','%','#4666c4');}
+    if(tab==='charts'&&records.length){records.reverse();plot(target,records,'temperature','Nhiệt độ','°C','#101318');plot(target,records,'humidity','Độ ẩm','%','#101318');}
     if(tab==='alerts')records.forEach(a=>row(target,a.message,`${a.status==='ACTIVE'?'Đang hoạt động':'Đã kết thúc'} · ${new Date(a.startedAt).toLocaleString('vi-VN')}`));
   }catch{if(ticket===revision)target.textContent='Không tải được dữ liệu. Chạm lại tab để thử lại.';}
 }
