@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 export function createAvailabilityTracker(threshold = 10000) {
   let lastFresh = null, offline = false;
   return {
@@ -9,7 +10,7 @@ export function createAvailabilityTracker(threshold = 10000) {
       if (lastFresh === null || offline) return null;
       offline = true;
       return { _id: `device-offline-${lastFresh}`, type: 'deviceOffline', severity: 'warning',
-        message: 'Không nhận telemetry mới từ ESP32 quá thời gian cho phép. Kiểm tra nguồn, Wi-Fi và MQTT; chưa thể khẳng định thiết bị mất nguồn.', receivedAt: new Date(now).toISOString() };
+        message: t('Không nhận telemetry mới từ ESP32 quá thời gian cho phép. Kiểm tra nguồn, Wi-Fi và MQTT; chưa thể khẳng định thiết bị mất nguồn.'), receivedAt: new Date(now).toISOString() };
     },
   };
 }

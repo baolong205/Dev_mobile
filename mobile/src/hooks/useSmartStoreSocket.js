@@ -10,6 +10,7 @@ import { createMotionDetector } from '../utils/motionNotice';
 import { createAvailabilityTracker } from '../utils/deviceAvailability';
 import { describeCommand } from '../utils/liveStore';
 import { createServerClock } from '../utils/serverClock';
+import { t } from '../i18n.js';
 
 export function useSmartStoreSocket() {
   const [reading, setReading] = useState(null);
@@ -55,18 +56,18 @@ export function useSmartStoreSocket() {
   const sendLedCommand = useCallback(payload => {
     const socket = getSocket();
     if (!socket?.connected || !controlReady || pendingCommand.current) {
-      setCommandMessage('Chưa sẵn sàng điều khiển; kiểm tra kết nối và trạng thái ESP32 mới.'); return;
+      setCommandMessage(t('Chưa sẵn sàng điều khiển; kiểm tra kết nối và trạng thái ESP32 mới.')); return;
     }
     const transaction = { payload, requestId: null };
-    pendingCommand.current = transaction; setCommandPending(true); setCommandMessage('Đang gửi lệnh…');
-    log(`Đã gửi lệnh ${describeCommand(payload)}`);
+    pendingCommand.current = transaction; setCommandPending(true); setCommandMessage(t('Đang gửi lệnh…'));
+    log(t('Đã gửi lệnh {0}', describeCommand(payload)));
     socket.emit('led:command', payload, accepted => {
       if (pendingCommand.current === transaction && typeof accepted?.requestId === 'string') transaction.requestId = accepted.requestId;
     });
     commandTimer.current = setTimeout(() => {
       pendingCommand.current = null; setCommandPending(false);
-      log('Hết thời gian chờ xác nhận từ ESP32');
-      setCommandMessage('Quá thời gian chờ. Chưa xác định lệnh có được áp dụng; kiểm tra trạng thái thực tế.');
+      log(t('Hết thời gian chờ xác nhận từ ESP32'));
+      setCommandMessage(t('Quá thời gian chờ. Chưa xác định lệnh có được áp dụng; kiểm tra trạng thái thực tế.'));
     }, 9500);
   }, [controlReady, log]);
   const refresh = useCallback(async () => {
@@ -102,7 +103,7 @@ export function useSmartStoreSocket() {
       acceptReading(value);
       if (AppState.currentState !== 'active') { motionDetector.reset(); return; }
       const notice = motionDetector.sample(value, clock.current.now());
-      if (notice) { setMotionNotice(notice); log('PIR phát hiện chuyển động', notice.receivedAt); }
+      if (notice) { setMotionNotice(notice); log(t('PIR phát hiện chuyển động'), notice.receivedAt); }
     };
     const connected = () => {
       motionDetector.reset(); setMotionNotice(null);
@@ -110,18 +111,18 @@ export function useSmartStoreSocket() {
       setSocketError(null); void refresh();
     };
     const disconnected = () => {
-      if (pendingCommand.current) log('Mất kết nối khi đang chờ xác nhận lệnh');
+      if (pendingCommand.current) log(t('Mất kết nối khi đang chờ xác nhận lệnh'));
       motionDetector.reset(); setMotionNotice(null);
       clearTimeout(commandTimer.current); pendingCommand.current = null; setCommandPending(false); setLedState(null);
-      setCommandMessage('Mất kết nối. Lệnh đang chờ (nếu có) chưa được xác nhận.');
+      setCommandMessage(t('Mất kết nối. Lệnh đang chờ (nếu có) chưa được xác nhận.'));
       statusRevision.current++; setConnection('disconnected'); setSystem(null); setBackendReachable(null);
-      setSocketError('Kết nối realtime đã ngắt. Đang chờ kết nối lại.');
+      setSocketError(t('Kết nối realtime đã ngắt. Đang chờ kết nối lại.'));
     };
     const failed = err => {
       if (['AUTH_REQUIRED', 'INVALID_TOKEN'].includes(err?.message)) { session.expire(); return; }
       setLedState(null);
       statusRevision.current++; setConnection('reconnecting'); setSystem(null); setBackendReachable(null);
-      setSocketError('Chưa kết nối được realtime. Ứng dụng sẽ tự thử lại.');
+      setSocketError(t('Chưa kết nối được realtime. Ứng dụng sẽ tự thử lại.'));
     };
     const retry = () => setConnection('reconnecting');
     const status = value => {
@@ -141,9 +142,9 @@ export function useSmartStoreSocket() {
       const command = transaction.payload;
       clearTimeout(commandTimer.current); pendingCommand.current = null; setCommandPending(false);
       const matches = value.mode === command.mode && ['ledGreen', 'ledRed'].every(key => !(key in command) || value[key] === command[key]);
-      log(value.status === 'applied' && matches ? `ESP32 xác nhận ${describeCommand(command)}` : `Chưa xác nhận lệnh ${describeCommand(command)}`);
-      setCommandMessage(value.status === 'applied' && matches ? 'ESP32 đã xác nhận áp dụng lệnh.' :
-        value.status === 'applied' ? 'Phản hồi không khớp lệnh. Đang hiển thị trạng thái thực tế.' : value.message || 'Lệnh chưa được xác nhận.');
+      log(value.status === 'applied' && matches ? t('ESP32 xác nhận {0}', describeCommand(command)) : t('Chưa xác nhận lệnh {0}', describeCommand(command)));
+      setCommandMessage(value.status === 'applied' && matches ? t('ESP32 đã xác nhận áp dụng lệnh.') :
+        value.status === 'applied' ? t('Phản hồi không khớp lệnh. Đang hiển thị trạng thái thực tế.') : value.message || t('Lệnh chưa được xác nhận.'));
       // No optimistic switch update: led:state/telemetry remains source of truth.
     };
     if (socket) {

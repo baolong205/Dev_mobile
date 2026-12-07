@@ -4,7 +4,8 @@ import Svg, { Circle, Defs, Line, LinearGradient as SvgGradient, Path, Stop } fr
 import { Card, styles } from './Common';
 import { chartGeometry } from '../utils/chartData';
 import { formatNumber, formatTime } from '../utils/formatSensor';
-import { colors as c, fonts as f } from '../constants/theme';
+import { colors as c, fonts as f, themed } from '../constants/theme';
+import { t } from '../i18n.js';
 
 const HEIGHT = 150;
 /** Đường cong mượt (Catmull-Rom → Bezier) qua các điểm liên tiếp của một đoạn. */
@@ -42,8 +43,8 @@ export default function SensorLineChart({ rows, field, title, unit, maxGapMs = 1
         <Text style={s.value}>{formatNumber(lastValue)}<Text style={s.unit}> {unit}</Text></Text></View>
       <Text style={s.range}>{formatNumber(graph.min)}–{formatNumber(graph.max)} {unit}</Text>
     </View>
-    {!graph.points.length ? <Text style={styles.body}>Chưa có số đo hợp lệ trong khoảng này.</Text> : null}
-    <View accessibilityLabel={`${title}, ${graph.points.length} điểm đo, đơn vị ${unit}`} onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ height: HEIGHT + 8 }}>
+    {!graph.points.length ? <Text style={styles.body}>{t('Chưa có số đo hợp lệ trong khoảng này.')}</Text> : null}
+    <View accessibilityLabel={t('{0}, {1} điểm đo, đơn vị {2}', title, graph.points.length, unit)} onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ height: HEIGHT + 8 }}>
       {width ? <Svg width={width} height={HEIGHT + 8}>
         <Defs><SvgGradient id={`fill-${field}`} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={c.accent} stopOpacity="0.16" /><Stop offset="1" stopColor={c.accent} stopOpacity="0" />
@@ -61,10 +62,10 @@ export default function SensorLineChart({ rows, field, title, unit, maxGapMs = 1
       </Svg> : null}
     </View>
     {rows.length ? <View style={s.axis}><Text style={s.tick}>{formatTime(rows[0].receivedAt)}</Text><Text style={s.tick}>{formatTime(rows.at(-1).receivedAt)}</Text></View> : null}
-    <Text style={[styles.body, { fontSize: 12 }]}>{graph.points.length} điểm {aggregated ? 'trung bình theo khoảng thời gian' : 'đo'}. Đường bị ngắt khi mất dữ liệu quá {Math.round(maxGapMs / 1000)} giây.</Text>
+    <Text style={[styles.body, { fontSize: 12 }]}>{graph.points.length} {t('điểm')} {aggregated ? t('trung bình theo khoảng thời gian') : t('đo')}{t('. Đường bị ngắt khi mất dữ liệu quá')} {Math.round(maxGapMs / 1000)} {t('giây.')}</Text>
   </Card>;
 }
-const s = StyleSheet.create({
+const s = themed(() => ({
   head: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   label: { fontSize: 13, fontFamily: f.regular, color: c.muted },
   value: { fontSize: 30, lineHeight: 38, fontFamily: f.light, color: c.text, letterSpacing: -1, fontVariant: ['tabular-nums'] },
@@ -72,4 +73,4 @@ const s = StyleSheet.create({
   range: { fontSize: 12, fontFamily: f.medium, color: c.text, backgroundColor: c.background, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, overflow: 'hidden' },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
   tick: { fontSize: 10, fontFamily: f.regular, color: c.muted },
-});
+}));

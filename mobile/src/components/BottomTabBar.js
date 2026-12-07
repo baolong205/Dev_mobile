@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from './Icon';
-import { colors as c, fonts as f } from '../constants/theme';
+import { colors as c, fonts as f, themed } from '../constants/theme';
 
 // Chỉ các màn có biểu tượng ở đây mới hiện trên thanh tab; Cài đặt và Chi tiết cảm biến là màn ẩn.
 const icons = { Dashboard: 'home', Store: 'cube', Stats: 'stats-chart', Alerts: 'notifications' };
@@ -24,10 +24,10 @@ export default function BottomTabBar({ state, descriptors, navigation }) {
     </Pressable>;
   })}</View>;
 }
-const s = StyleSheet.create({
-  bar: { flexDirection: 'row', paddingHorizontal: 6, paddingTop: 8, backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    shadowColor: '#5A6E96', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
+const s = themed(() => ({
+  bar: { flexDirection: 'row', paddingHorizontal: 6, paddingTop: 8, backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    shadowColor: c.shadow, shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
   iconWrap: { width: 40, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   tab: { flex: 1, minWidth: 0, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 3 },
   label: { fontSize: 11 },
-});
+}));

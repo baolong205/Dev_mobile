@@ -2,20 +2,21 @@ import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from './Icon';
 import { Card, Lamp, styles } from './Common';
-import { colors as c, fonts as f } from '../constants/theme';
+import { colors as c, fonts as f, themed } from '../constants/theme';
 import { systemHealth } from '../utils/dashboardState';
+import { t } from '../i18n.js';
 
-const TINT = { green: c.greenSoft, amber: c.amberSoft, red: c.redSoft, gray: c.background };
-const INK = { green: c.green, amber: c.amber, red: c.red, gray: c.muted };
+const TINT = { get green() { return c.greenSoft; }, get amber() { return c.amberSoft; }, get red() { return c.redSoft; }, get gray() { return c.background; } };
+const INK = { get green() { return c.green; }, get amber() { return c.amber; }, get red() { return c.red; }, get gray() { return c.muted; } };
 
 /** Đường đi của dữ liệu ESP32 → MQTT → Backend → MongoDB, mỗi chặng có đèn trạng thái thật. */
 export default memo(function SystemHealth({ state }) {
   const { nodes, okCount, allOk } = systemHealth(state);
   return <Card style={{ gap: 14 }}>
     <View style={s.head}>
-      <Text style={styles.heading}>Sức khỏe hệ thống</Text>
+      <Text style={styles.heading}>{t('Sức khỏe hệ thống')}</Text>
       <View style={[s.pill, { backgroundColor: allOk ? c.greenSoft : c.amberSoft }]}>
-        <Text style={[s.pillText, { color: allOk ? c.green : c.amber }]}>{okCount}/{nodes.length} hoạt động</Text>
+        <Text style={[s.pillText, { color: allOk ? c.green : c.amber }]}>{okCount}/{nodes.length} {t('hoạt động')}</Text>
       </View>
     </View>
     <View style={s.row} accessibilityRole="summary"
@@ -35,7 +36,7 @@ export default memo(function SystemHealth({ state }) {
   </Card>;
 });
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 12, fontFamily: f.semibold },
@@ -46,4 +47,4 @@ const s = StyleSheet.create({
   link: { width: 14, height: 2, borderRadius: 1, marginTop: 22, marginHorizontal: -4 },
   label: { fontSize: 12, fontFamily: f.semibold, color: c.text, marginTop: 2 },
   status: { fontSize: 11, lineHeight: 14, fontFamily: f.medium, textAlign: 'center' },
-});
+}));

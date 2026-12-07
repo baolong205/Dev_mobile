@@ -1,5 +1,6 @@
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../constants/theme';
 import Activity from 'lucide-react-native/icons/activity';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import Bell from 'lucide-react-native/icons/bell';
@@ -21,6 +22,10 @@ import Layers from 'lucide-react-native/icons/layers';
 import Lightbulb from 'lucide-react-native/icons/lightbulb';
 import LogIn from 'lucide-react-native/icons/log-in';
 import LogOut from 'lucide-react-native/icons/log-out';
+import Menu from 'lucide-react-native/icons/menu';
+import Palette from 'lucide-react-native/icons/palette';
+import Languages from 'lucide-react-native/icons/languages';
+import User from 'lucide-react-native/icons/user';
 import Network from 'lucide-react-native/icons/network';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import Server from 'lucide-react-native/icons/server';
@@ -40,6 +45,7 @@ const LUCIDE = {
   checkmark: Check, 'checkmark-circle': CircleCheck, 'chevron-back': ChevronLeft, 'chevron-forward': ChevronRight,
   close: X, 'cloud-offline': CloudOff, cube: Box, 'file-tray': Inbox, 'git-network': Network,
   'hardware-chip': Cpu, home: House, layers: Layers, 'log-in': LogIn, 'log-out': LogOut,
+  menu: Menu, palette: Palette, language: Languages, person: User,
   notifications: Bell, options: SlidersHorizontal, pulse: Activity, refresh: RefreshCw, server: Server,
   settings: Settings, sparkles: Sparkles, 'stats-chart': ChartColumn, storefront: Store, thermometer: Thermometer,
   time: Clock, trash: Trash2, walk: Footprints, warning: TriangleAlert, water: Droplet, wifi: Wifi,
@@ -55,7 +61,7 @@ const tint = (color, alpha) => {
 
 export const lucideFor = name => LUCIDE[String(name).replace(/-(outline|sharp)$/, '')] || null;
 
-export default function Icon({ name, size = 20, color = '#141821', style, strokeWidth }) {
+export default function Icon({ name, size = 20, color = colors.text, style, strokeWidth }) {
   const base = String(name).replace(/-(outline|sharp)$/, '');
   const Glyph = LUCIDE[base];
   if (!Glyph) return <Ionicons name={name} size={size} color={color} style={style} />;

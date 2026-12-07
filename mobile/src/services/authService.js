@@ -1,5 +1,6 @@
 import { API_URL, CONFIG_ERROR } from '../constants/config.js';
 import { authHeaders } from './session.js';
+import { t } from '../i18n.js';
 
 async function post(path, data, token) {
   if (CONFIG_ERROR) throw new Error(CONFIG_ERROR);
@@ -13,12 +14,12 @@ async function post(path, data, token) {
     });
     const body = await response.json().catch(() => ({}));
     if (!response.ok || body.success !== true) {
-      throw Object.assign(new Error(body.error?.message || `Không đăng nhập được (HTTP ${response.status}).`), { status: response.status });
+      throw Object.assign(new Error(body.error?.message || t('Không đăng nhập được (HTTP {0}).', response.status)), { status: response.status });
     }
     return body.data;
   } catch (error) {
-    if (error.name === 'AbortError') throw new Error('Quá thời gian chờ Backend.');
-    if (error instanceof TypeError) throw new Error('Không kết nối được Backend. Kiểm tra Wi-Fi, IP và cổng.');
+    if (error.name === 'AbortError') throw new Error(t('Quá thời gian chờ Backend.'));
+    if (error instanceof TypeError) throw new Error(t('Không kết nối được Backend. Kiểm tra Wi-Fi, IP và cổng.'));
     throw error;
   } finally { clearTimeout(timer); }
 }

@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from './Icon';
 import { useSmartStore } from '../hooks/SmartStoreContext';
 import { alertLabels } from '../utils/alertData';
-import { colors as c } from '../constants/theme';
+import { colors as c, themed } from '../constants/theme';
+import { t } from '../i18n.js';
 export default function AlertNotice({ onOpen }) {
   const { alerts, motionNotice, dismissMotionNotice, deviceNotice, dismissDeviceNotice } = useSmartStore();
   const enabled = alerts.settings?.notificationsEnabled !== false;
@@ -64,26 +65,26 @@ export default function AlertNotice({ onOpen }) {
   const offline = visible.type === 'deviceOffline';
   const critical = visible.severity === 'critical', color = motion ? c.primary : critical ? c.red : c.amber;
   const icon = offline ? 'cloud-offline-outline' : motion ? 'walk-outline' : visible.type.startsWith('temperature') ? 'thermometer-outline' : visible.type.startsWith('humidity') ? 'water-outline' : 'warning-outline';
-  const title = offline ? 'Không nhận dữ liệu ESP32' : motion ? 'Phát hiện chuyển động' : visible.preview ? 'Xem trước thông báo' : alertLabels[visible.type] || 'Cảnh báo SmartStore';
+  const title = offline ? t('Không nhận dữ liệu ESP32') : motion ? t('Phát hiện chuyển động') : visible.preview ? t('Xem trước thông báo') : alertLabels[visible.type] || t('Cảnh báo SmartStore');
   return <View pointerEvents="box-none" style={[styles.overlay, { top: insets.top + 8 }]}>
     <Animated.View accessibilityLiveRegion="assertive" style={[styles.banner, { borderLeftColor: color,
       opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-220, 0] }) }] }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${title}. Chạm để xem ${motion || offline ? 'Trang chủ' : 'cảnh báo'}.`}
+      <Pressable accessibilityRole="button" accessibilityLabel={t('{0}. Chạm để xem {1}.', title, motion || offline ? t('Trang chủ') : t('cảnh báo'))}
         onPress={() => { if (onOpen?.(visible) !== false) hide(visible._id); }} style={styles.content}>
         <View style={[styles.icon, { backgroundColor: motion ? c.blueSoft : critical ? c.redSoft : c.amberSoft }]}><Icon name={icon} size={26} color={color} /></View>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={styles.brand}>{motion ? 'Cảm biến chuyển động' : visible.preview ? 'Xem trước, không phải cảnh báo thật' : critical ? 'Cảnh báo nghiêm trọng' : 'Cần chú ý'}</Text>
+          <Text style={styles.brand}>{motion ? t('Cảm biến chuyển động') : visible.preview ? t('Xem trước, không phải cảnh báo thật') : critical ? t('Cảnh báo nghiêm trọng') : t('Cần chú ý')}</Text>
           <Text style={[styles.title, { color }]}>{title}</Text>
-          <Text style={styles.message} numberOfLines={3}>{visible.message || 'Có cảnh báo mới cần kiểm tra.'}</Text>
-          <Text style={styles.hint}>Chạm để xem. Tự ẩn sau vài giây.</Text>
+          <Text style={styles.message} numberOfLines={3}>{visible.message || t('Có cảnh báo mới cần kiểm tra.')}</Text>
+          <Text style={styles.hint}>{t('Chạm để xem. Tự ẩn sau vài giây.')}</Text>
         </View>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Đóng thông báo cảnh báo" hitSlop={6}
+      <Pressable accessibilityRole="button" accessibilityLabel={t('Đóng thông báo cảnh báo')} hitSlop={6}
         onPress={() => hide(visible._id)} style={styles.close}><Icon name="close" size={22} color={c.muted} /></Pressable>
     </Animated.View>
   </View>;
 }
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   overlay: { position: 'absolute', left: 12, right: 12, alignItems: 'center', zIndex: 1000, elevation: 20 },
   banner: { width: '100%', maxWidth: 600, flexDirection: 'row', backgroundColor: c.card,
     borderRadius: 18, borderWidth: 1, borderColor: c.border, borderLeftWidth: 5,
@@ -92,4 +93,4 @@ const styles = StyleSheet.create({
   icon: { padding: 9, borderRadius: 13 }, brand: { fontSize: 10, fontWeight: '700', color: c.muted },
   title: { fontSize: 16, fontWeight: '700' }, message: { fontSize: 13, color: c.text, lineHeight: 19 },
   hint: { fontSize: 11, color: c.muted }, close: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
-});
+}));

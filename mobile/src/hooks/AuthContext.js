@@ -4,6 +4,7 @@ import { authApi } from '../services/authService';
 import { session } from '../services/session';
 import { resetSocket } from '../services/socketService';
 import { unregisterForNotifications } from '../services/notifications';
+import { t } from '../i18n.js';
 
 const STORAGE_KEY = 'smartstore.session';
 const Context = createContext(null);
@@ -39,7 +40,7 @@ export function AuthProvider({ children }) {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => session.onExpire(() => { void forget('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'); }), [forget]);
+  useEffect(() => session.onExpire(() => { void forget(t('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')); }), [forget]);
 
   const login = useCallback(async (username, password) => {
     const result = await authApi.login(username.trim(), password);

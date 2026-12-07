@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { notificationsApi } from './notificationApi';
+import { t } from '../i18n.js';
 
 // Trong app đã có banner riêng (AlertNotice): khi app đang mở, không hiện thêm banner hệ thống.
 if (Platform.OS !== 'web') {
@@ -34,21 +35,21 @@ const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easCo
  * 'local-only': vẫn hiện thông báo cục bộ khi app chạy nền, nhưng không nhận được khi app đã tắt.
  */
 export async function registerForNotifications({ askPermission = true, categories } = {}) {
-  if (Platform.OS === 'web') return { status: 'local-only', reason: 'Bản web không hỗ trợ thông báo đẩy.' };
+  if (Platform.OS === 'web') return { status: 'local-only', reason: t('Bản web không hỗ trợ thông báo đẩy.') };
   await ensureChannels();
   let { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted' && askPermission) status = (await Notifications.requestPermissionsAsync()).status;
   if (status !== 'granted') return { status: 'denied' };
-  if (!Device.isDevice) return { status: 'local-only', reason: 'Máy ảo không nhận được push.' };
-  if (isExpoGo && Platform.OS === 'android') return { status: 'local-only', reason: 'Expo Go trên Android không hỗ trợ push; cần development build.' };
-  if (!projectId) return { status: 'local-only', reason: 'Chưa cấu hình EAS projectId (chạy "eas init").' };
+  if (!Device.isDevice) return { status: 'local-only', reason: t('Máy ảo không nhận được push.') };
+  if (isExpoGo && Platform.OS === 'android') return { status: 'local-only', reason: t('Expo Go trên Android không hỗ trợ push; cần development build.') };
+  if (!projectId) return { status: 'local-only', reason: t('Chưa cấu hình EAS projectId (chạy "eas init").') };
   try {
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
     await notificationsApi.register({ token, platform: Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : 'unknown', ...(categories ? { categories } : {}) });
     registeredToken = token;
     return { status: 'registered', token };
   } catch (error) {
-    return { status: 'local-only', reason: error?.message || 'Không lấy được push token.' };
+    return { status: 'local-only', reason: error?.message || t('Không lấy được push token.') };
   }
 }
 

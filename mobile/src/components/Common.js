@@ -1,13 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from './Icon';
-import { colors as c, fonts as f, onPhoto, onPhotoMuted, radius, shadow, spacing, typography } from '../constants/theme';
+import { colors as c, fonts as f, onPhoto, onPhotoMuted, radius, shadow, spacing, typography, themed } from '../constants/theme';
 import SmartStoreHeader from './SmartStoreHeader';
+import { t } from '../i18n.js';
 
 /** Tấm trắng bo lớn, bóng rất mềm. */
 export function Card({ children, style }) { return <View style={[styles.card, style]}>{children}</View>; }
 
-const TONES = { blue: c.accent, green: c.green, red: c.red, amber: c.amber, gray: c.lampOff };
+// Getter để luôn đọc màu của bộ màu đang dùng.
+const TONES = { get blue() { return c.accent; }, get green() { return c.green; }, get red() { return c.red; }, get amber() { return c.amber; }, get gray() { return c.lampOff; } };
 /** Chấm trạng thái; `on` = có quầng sáng nhẹ. */
 export function Lamp({ tone = 'gray', on = true, size = 8 }) {
   const color = on ? TONES[tone] || TONES.gray : c.lampOff;
@@ -25,9 +27,9 @@ export function Badge({ label, tone = 'blue' }) {
 /** Nút viên thuốc: chính = đen, phụ = trắng viền mảnh, nguy hiểm = chữ đỏ. */
 export function Button({ title, onPress, disabled = false, variant = 'primary', icon }) {
   const palette = {
-    primary: { bg: c.coral, ink: '#FFFFFF', border: c.coral },
+    primary: { bg: c.coral, ink: c.onCoral, border: c.coral },
     secondary: { bg: c.card, ink: c.text, border: c.border },
-    danger: { bg: c.card, ink: c.red, border: '#F6D3D4' },
+    danger: { bg: c.card, ink: c.red, border: c.redSoft },
   }[variant] || {};
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [styles.button, { backgroundColor: palette.bg, borderColor: palette.border,
@@ -42,7 +44,7 @@ export function RoundAction({ icon, label, onPress, disabled = false, active = f
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, selected: active }}
     disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.round, { opacity: disabled ? 0.4 : pressed ? 0.7 : 1 }]}>
     <View style={[styles.roundIcon, active && { backgroundColor: c.coral, borderColor: c.coral }]}>
-      <Icon name={icon} size={20} color={active ? '#FFFFFF' : c.text} />
+      <Icon name={icon} size={20} color={active ? c.onCoral : c.text} />
     </View>
     <Text numberOfLines={2} style={styles.roundLabel}>{label}</Text>
   </Pressable>;
@@ -55,7 +57,7 @@ export function Toggle({ value, onValueChange, disabled = false, accessibilityLa
   const on = tone ? TONES[tone] || c.text : c.text;
   return <Pressable accessibilityRole="switch" accessibilityLabel={accessibilityLabel} accessibilityState={{ checked: !!value, disabled }}
     disabled={disabled} hitSlop={8} onPress={() => onValueChange?.(!value)} style={{ opacity: disabled ? 0.4 : 1 }}>
-    <Animated.View style={[styles.track, { backgroundColor: position.interpolate({ inputRange: [0, 1], outputRange: ['#E3E6EB', on] }) }]}>
+    <Animated.View style={[styles.track, { backgroundColor: position.interpolate({ inputRange: [0, 1], outputRange: [c.trackOff, on] }) }]}>
       <Animated.View style={[styles.knob, { transform: [{ translateX: position.interpolate({ inputRange: [0, 1], outputRange: [0, 20] }) }] }]} />
     </Animated.View>
   </Pressable>;
@@ -67,7 +69,7 @@ export function PageHeader(props) { return <SmartStoreHeader {...props} />; }
 export function FilterChip({ title, selected, onPress }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
     style={({ pressed }) => [styles.chip, selected && { backgroundColor: c.coral, borderColor: c.coral }, { opacity: pressed ? 0.7 : 1 }]}>
-    <Text style={[styles.chipText, { color: selected ? '#FFFFFF' : c.text }]}>{title}</Text>
+    <Text style={[styles.chipText, { color: selected ? c.onCoral : c.text }]}>{title}</Text>
   </Pressable>;
 }
 
@@ -78,14 +80,14 @@ export function Message({ title, detail, loading = false, error = false, onRetry
       <Text style={styles.heading}>{title}</Text>
     </View>
     {detail ? <Text style={styles.body}>{detail}</Text> : null}
-    {onRetry ? <Button title="Thử lại" icon="refresh-outline" variant="secondary" onPress={onRetry} /> : null}
+    {onRetry ? <Button title={t('Thử lại')} icon="refresh-outline" variant="secondary" onPress={onRetry} /> : null}
   </View></Card>;
 }
 export function Row({ label, value }) {
   return <View style={styles.infoRow}><Text style={[styles.body, { flex: 1 }]}>{label}</Text><Text selectable style={[styles.value, { flex: 1, textAlign: 'right' }]}>{value}</Text></View>;
 }
 
-export const styles = StyleSheet.create({
+export const styles = themed(() => ({
   // Trong suốt để lộ nền chung (AppBackground) phía sau.
   page: { flex: 1, backgroundColor: 'transparent' }, content: { padding: spacing.md, paddingBottom: 32, gap: spacing.md },
   card: { backgroundColor: c.card, padding: spacing.lg, borderRadius: radius.lg, gap: spacing.sm, ...shadow },
@@ -94,13 +96,13 @@ export const styles = StyleSheet.create({
   body: { color: c.muted, fontSize: 14, lineHeight: 21, fontFamily: f.regular },
   value: { color: c.text, fontSize: 14, lineHeight: 21, fontFamily: f.medium },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', maxWidth: '100%', paddingRight: 12, paddingLeft: 2,
-    paddingVertical: 2, borderRadius: radius.pill, backgroundColor: '#FFFFFFB3', borderWidth: 1, borderColor: c.hairline },
+    paddingVertical: 2, borderRadius: radius.pill, backgroundColor: c.glass, borderWidth: 1, borderColor: c.hairline },
   badgeText: { color: c.text, fontSize: 12, fontFamily: f.medium, flexShrink: 1 },
   button: { minHeight: 50, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 20, paddingVertical: 13,
     alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   buttonText: { fontSize: 15, fontFamily: f.medium, flexShrink: 1, textAlign: 'center' },
   round: { flex: 1, alignItems: 'center', gap: 8, minWidth: 0 },
-  roundIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: '#FFFFFF',
+  roundIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: c.cardEdge,
     alignItems: 'center', justifyContent: 'center', ...shadow },
   roundLabel: { fontSize: 12, lineHeight: 16, fontFamily: f.semibold, textAlign: 'center', ...onPhoto },
   track: { width: 46, height: 26, borderRadius: 13, padding: 3, justifyContent: 'center' },
@@ -113,4 +115,4 @@ export const styles = StyleSheet.create({
   // Chữ đặt thẳng trên ảnh nền (ngoài thẻ trắng).
   photoHeading: { fontSize: typography.heading, fontFamily: f.semibold, letterSpacing: -0.2, ...onPhoto },
   photoBody: { fontSize: 13, lineHeight: 20, fontFamily: f.medium, ...onPhotoMuted },
-});
+}));

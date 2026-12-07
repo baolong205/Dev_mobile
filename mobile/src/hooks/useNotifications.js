@@ -5,6 +5,7 @@ import { getSocket } from '../services/socketService';
 import { notificationsApi } from '../services/notificationApi';
 import { presentLocal, registerForNotifications, updateCategories } from '../services/notifications';
 import { alertLabels } from '../utils/alertData';
+import { t } from '../i18n.js';
 
 const PREFS_KEY = 'smartstore.notificationPrefs';
 const DEFAULTS = { alerts: true, motion: true, device: true };
@@ -30,7 +31,7 @@ export function useNotifications() {
         const stored = JSON.parse(await SecureStore.getItemAsync(PREFS_KEY) || 'null');
         if (stored && alive) { prefs.current = { ...DEFAULTS, ...stored }; setCategories(prefs.current); }
       } catch { /* dùng mặc định */ }
-      if (alive) await register(true).catch(() => alive && setState({ status: 'error', reason: 'Không đăng ký được thông báo.' }));
+      if (alive) await register(true).catch(() => alive && setState({ status: 'error', reason: t('Không đăng ký được thông báo.') }));
     })();
     return () => { alive = false; };
   }, [register]);
@@ -40,7 +41,7 @@ export function useNotifications() {
     const socket = getSocket();
     const created = row => {
       if (!row?._id || row.notificationSuppressed || !prefs.current.alerts || AppState.currentState === 'active') return;
-      void presentLocal({ title: alertLabels[row.type] || 'Cảnh báo SmartStore', body: row.message || 'Có cảnh báo mới cần kiểm tra.',
+      void presentLocal({ title: alertLabels[row.type] || t('Cảnh báo SmartStore'), body: row.message || t('Có cảnh báo mới cần kiểm tra.'),
         data: { screen: 'Alerts', alertId: row._id }, channelId: 'alerts' }).catch(() => {});
     };
     socket?.on('alert:created', created);
@@ -62,10 +63,10 @@ export function useNotifications() {
   const sendTest = useCallback(async () => {
     setBusy(true); setMessage(null);
     try {
-      if (state.status === 'registered') { await notificationsApi.test(); setMessage('Đã gửi. Thông báo sẽ đến trong vài giây.'); }
+      if (state.status === 'registered') { await notificationsApi.test(); setMessage(t('Đã gửi. Thông báo sẽ đến trong vài giây.')); }
       else {
-        await presentLocal({ title: 'SmartStore', body: 'Thông báo thử (cục bộ) trên thiết bị này.', data: { screen: 'Settings' }, channelId: 'device' });
-        setMessage('Đã hiện thông báo cục bộ. Kéo thanh thông báo xuống để xem.');
+        await presentLocal({ title: 'SmartStore', body: t('Thông báo thử (cục bộ) trên thiết bị này.'), data: { screen: 'Settings' }, channelId: 'device' });
+        setMessage(t('Đã hiện thông báo cục bộ. Kéo thanh thông báo xuống để xem.'));
       }
     } catch (error) { setMessage(error.message); } finally { setBusy(false); }
   }, [state.status]);

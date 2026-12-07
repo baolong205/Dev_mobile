@@ -14,7 +14,8 @@ import LedControls from '../components/LedControls';
 import StoreWatch from '../components/StoreWatch';
 import { HOME_FILTERS, recentItems, sensorCards } from '../utils/homeData';
 import { verdict } from '../utils/dashboardState';
-import { colors as c, fonts as f } from '../constants/theme';
+import { colors as c, fonts as f, themed } from '../constants/theme';
+import { t } from '../i18n.js';
 
 function Section({ title, action, onAction, children }) {
   return <View style={{ gap: 12 }}>
@@ -35,25 +36,15 @@ export default function DashboardScreen({ navigation }) {
   const cards = sensorCards(filter, state);
   const recent = useMemo(() => recentItems(state.events, alerts.active), [state.events, alerts.active]);
   const v = verdict(state);
-  const initial = user?.username?.[0]?.toUpperCase() || 'S';
 
   return <ScrollView style={styles.page} contentContainerStyle={[styles.content, { gap: 22, paddingTop: 12 }]}
     refreshControl={<RefreshControl refreshing={state.refreshing} onRefresh={state.refresh} tintColor={c.text} colors={[c.coral]} />}>
-    {/* Đầu trang: lời chào + tiêu đề đậm; bên phải chuông cảnh báo và ô avatar (mở Cài đặt). */}
+    {/* Đầu trang: lời chào + tiêu đề đậm. Chuông, menu và Cài đặt nằm ở thanh trên cùng. */}
     <View style={s.header}>
       <View style={{ flex: 1 }}>
-        <Text style={s.hello}>Xin chào, {user?.username || 'bạn'}</Text>
+        <Text style={s.hello}>{t('Xin chào,')} {user?.username || t('bạn')}</Text>
         <Text accessibilityRole="header" style={s.title}>SmartStore</Text>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={alerts.active.length ? `Mở ${alerts.active.length} cảnh báo` : 'Mở cảnh báo'}
-        onPress={() => navigation.navigate('Alerts')} style={({ pressed }) => [s.square, { opacity: pressed ? 0.7 : 1 }]}>
-        <Icon name="notifications-outline" size={20} color={c.text} />
-        {alerts.active.length ? <View style={s.dot} /> : null}
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Mở cài đặt tài khoản" onPress={() => navigation.navigate('Settings')}
-        style={({ pressed }) => [s.square, s.avatar, { opacity: pressed ? 0.7 : 1 }]}>
-        <Text style={s.avatarText}>{initial}</Text>
-      </Pressable>
     </View>
 
     {/* Một dòng trả lời "Cửa hàng có ổn không?"; chạm để xem cảnh báo khi có vấn đề. */}
@@ -63,7 +54,7 @@ export default function DashboardScreen({ navigation }) {
         <Text style={s.verdictDetail} numberOfLines={1}>{v.detail}</Text></View>
       {v.tone !== 'green' ? <Icon name="chevron-forward" size={16} color={c.muted} /> : null}
     </Pressable>
-    {state.error || state.socketError ? <Message title="Không kết nối được máy chủ" detail={state.error || state.socketError} error onRetry={state.refresh} /> : null}
+    {state.error || state.socketError ? <Message title={t('Không kết nối được máy chủ')} detail={state.error || state.socketError} error onRetry={state.refresh} /> : null}
 
     <HomeTabs items={HOME_FILTERS} value={filter} onChange={setFilter} />
 
@@ -74,7 +65,7 @@ export default function DashboardScreen({ navigation }) {
 
     {alerts.active.length && (filter === 'all' || filter === 'env') ? <EnvironmentAlerts state={state} navigation={navigation} /> : null}
 
-    <Section title="Gần đây" action={alerts.active.length ? 'Cảnh báo' : undefined} onAction={() => navigation.navigate('Alerts')}>
+    <Section title={t('Gần đây')} action={alerts.active.length ? t('Cảnh báo') : undefined} onAction={() => navigation.navigate('Alerts')}>
       <RecentStrip items={recent} />
     </Section>
 
@@ -85,12 +76,12 @@ export default function DashboardScreen({ navigation }) {
   </ScrollView>;
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   hello: { fontSize: 14, fontFamily: f.medium, color: c.muted },
   title: { fontSize: 32, lineHeight: 40, fontFamily: f.bold, color: c.text, letterSpacing: -1 },
   square: { width: 46, height: 46, borderRadius: 15, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#5A6E96', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
+    shadowColor: c.shadow, shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
   avatar: { backgroundColor: c.sky },
   avatarText: { fontSize: 16, fontFamily: f.bold, color: c.text },
   dot: { position: 'absolute', top: 11, right: 12, width: 8, height: 8, borderRadius: 4, backgroundColor: c.coral, borderWidth: 1.5, borderColor: c.card },
@@ -102,4 +93,4 @@ const s = StyleSheet.create({
   sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   sectionTitle: { fontSize: 19, fontFamily: f.bold, color: c.text, letterSpacing: -0.3 },
   sectionAction: { fontSize: 13, fontFamily: f.semibold, color: c.coral },
-});
+}));

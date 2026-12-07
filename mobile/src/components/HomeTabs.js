@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors as c, fonts as f } from '../constants/theme';
+import { colors as c, fonts as f, themed } from '../constants/theme';
 
 /** Hàng tab chữ có gạch chân (như "All · Dogs · Cats"); tab đang chọn đậm, có vạch ngắn bên dưới. */
 export default function HomeTabs({ items, value, onChange }) {
@@ -15,11 +15,11 @@ export default function HomeTabs({ items, value, onChange }) {
     })}
   </ScrollView>;
 }
-const s = StyleSheet.create({
+const s = themed(() => ({
   row: { gap: 26, paddingHorizontal: 2 },
   tab: { alignItems: 'flex-start', paddingVertical: 4 },
   label: { fontSize: 15, fontFamily: f.regular, color: c.muted },
   selected: { fontFamily: f.semibold, color: c.text },
   bar: { height: 2.5, width: 14, borderRadius: 2, marginTop: 6, backgroundColor: 'transparent' },
   barOn: { backgroundColor: c.text },
-});
+}));

@@ -2,7 +2,8 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Icon from './Icon';
-import { colors as c, fonts as f } from '../constants/theme';
+import { colors as c, fonts as f, themed } from '../constants/theme';
+import { t } from '../i18n.js';
 
 /**
  * Thẻ cảm biến màu pastel trong băng vuốt ngang ở Trang chủ (như thẻ "Welsh Corgi"):
@@ -10,7 +11,7 @@ import { colors as c, fonts as f } from '../constants/theme';
  */
 export default memo(function SensorTile({ card, onPress, width = 172 }) {
   const [soft, strong] = card.palette;
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${card.title}: ${card.value} ${card.unit}. Mở chi tiết`}
+  return <Pressable accessibilityRole="button" accessibilityLabel={t('{0}: {1} {2}. Mở chi tiết', card.title, card.value, card.unit)}
     onPress={onPress} style={({ pressed }) => [s.wrap, { width, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
     <LinearGradient colors={[soft, strong]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.card}>
       <Icon name={card.icon} size={118} color="#FFFFFF" style={s.art} />
@@ -28,8 +29,8 @@ export default memo(function SensorTile({ card, onPress, width = 172 }) {
   </Pressable>;
 });
 
-const s = StyleSheet.create({
-  wrap: { borderRadius: 26, shadowColor: '#5A6E96', shadowOpacity: 0.16, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
+const s = themed(() => ({
+  wrap: { borderRadius: 26, shadowColor: c.shadow, shadowOpacity: 0.16, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
   card: { height: 224, borderRadius: 26, padding: 16, overflow: 'hidden' },
   art: { position: 'absolute', right: -22, top: 58, opacity: 0.28 },
   source: { fontSize: 11, fontFamily: f.medium, color: '#FFFFFFE6' },
@@ -40,4 +41,4 @@ const s = StyleSheet.create({
   status: { flexShrink: 1, backgroundColor: '#FFFFFF40', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   statusText: { fontSize: 11, fontFamily: f.medium, color: '#FFFFFF' },
   go: { width: 34, height: 34, borderRadius: 11, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
-});
+}));

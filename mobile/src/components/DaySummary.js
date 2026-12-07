@@ -5,7 +5,8 @@ import Icon from './Icon';
 import { Card, styles } from './Common';
 import { useDayReport } from '../hooks/useDayReport';
 import { formatNumber } from '../utils/formatSensor';
-import { colors as c, fonts as f } from '../constants/theme';
+import { colors as c, fonts as f, themed } from '../constants/theme';
+import { t as tt } from '../i18n.js';
 
 const SPARK_HEIGHT = 56;
 
@@ -21,7 +22,7 @@ export function Sparkline({ series, width }) {
     const line = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
     return { line, area: `${line} L${width},${SPARK_HEIGHT} L0,${SPARK_HEIGHT} Z` };
   }, [series, width]);
-  if (!d) return <Text style={[styles.body, { fontSize: 12 }]}>Chưa đủ dữ liệu để vẽ xu hướng.</Text>;
+  if (!d) return <Text style={[styles.body, { fontSize: 12 }]}>{tt('Chưa đủ dữ liệu để vẽ xu hướng.')}</Text>;
   return <Svg width={width} height={SPARK_HEIGHT}>
     <Defs><SvgGradient id="day-spark" x1="0" y1="0" x2="0" y2="1">
       <Stop offset="0" stopColor={c.accent} stopOpacity="0.22" /><Stop offset="1" stopColor={c.accent} stopOpacity="0" />
@@ -47,27 +48,27 @@ export default function DaySummary({ onOpenCharts, revision }) {
   const t = report?.temperature;
   return <Card style={{ gap: 14 }}>
     <View style={s.head}>
-      <View><Text style={styles.heading}>24 giờ qua</Text><Text style={s.sub}>Tổng hợp từ MongoDB</Text></View>
+      <View><Text style={styles.heading}>{tt('24 giờ qua')}</Text><Text style={s.sub}>{tt('Tổng hợp từ MongoDB')}</Text></View>
       {onOpenCharts ? <Pressable accessibilityRole="button" onPress={onOpenCharts} hitSlop={8} style={({ pressed }) => [s.more, { opacity: pressed ? 0.6 : 1 }]}>
-        <Text style={s.moreText}>Biểu đồ</Text><Icon name="chevron-forward" size={14} color={c.text} />
+        <Text style={s.moreText}>{tt('Biểu đồ')}</Text><Icon name="chevron-forward" size={14} color={c.text} />
       </Pressable> : null}
     </View>
     {!report && error ? <Text style={styles.body}>{error}</Text> : null}
     <View style={s.grid}>
-      <Tile icon="layers-outline" label="Bản ghi" value={report ? report.total.toLocaleString('vi-VN') : '--'} />
-      <Tile icon="thermometer-outline" label="Nhiệt độ thấp–cao" value={t ? `${formatNumber(t.min)}–${formatNumber(t.max)}` : '--'} unit="°C" />
-      <Tile icon="walk-outline" label="Lượt chuyển động" value={report ? String(report.motionEvents) : '--'} />
-      <Tile icon="warning-outline" label="Cảnh báo" value={report ? String(report.alerts.total) : '--'}
+      <Tile icon="layers-outline" label={tt('Bản ghi')} value={report ? report.total.toLocaleString('vi-VN') : '--'} />
+      <Tile icon="thermometer-outline" label={tt('Nhiệt độ thấp–cao')} value={t ? `${formatNumber(t.min)}–${formatNumber(t.max)}` : '--'} unit="°C" />
+      <Tile icon="walk-outline" label={tt('Lượt chuyển động')} value={report ? String(report.motionEvents) : '--'} />
+      <Tile icon="warning-outline" label={tt('Cảnh báo')} value={report ? String(report.alerts.total) : '--'}
         tone={report?.alerts.active ? c.red : undefined} />
     </View>
     <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ minHeight: SPARK_HEIGHT, justifyContent: 'center' }}>
       {report ? <Sparkline series={report.series} width={width} /> : null}
     </View>
-    {report ? <Text style={s.caption}>Nhiệt độ trung bình {formatNumber(t?.average)} °C · độ ẩm {formatNumber(report.humidity.average)} %</Text> : null}
+    {report ? <Text style={s.caption}>{tt('Nhiệt độ trung bình')} {formatNumber(t?.average)} {tt('°C · độ ẩm')} {formatNumber(report.humidity.average)} %</Text> : null}
   </Card>;
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   head: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   sub: { fontSize: 12, fontFamily: f.regular, color: c.muted, marginTop: 2 },
   more: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: c.background, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
@@ -79,4 +80,4 @@ const s = StyleSheet.create({
   tileValue: { fontSize: 22, lineHeight: 28, fontFamily: f.regular, color: c.text, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
   tileUnit: { fontSize: 13, fontFamily: f.regular, color: c.muted },
   caption: { fontSize: 12, fontFamily: f.regular, color: c.muted },
-});
+}));
