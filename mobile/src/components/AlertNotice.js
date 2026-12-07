@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { useSmartStore } from '../hooks/SmartStoreContext';
 import { alertLabels } from '../utils/alertData';
 import { colors as c } from '../constants/theme';
@@ -70,7 +70,7 @@ export default function AlertNotice({ onOpen }) {
       opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-220, 0] }) }] }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${title}. Chạm để xem ${motion || offline ? 'Trang chủ' : 'cảnh báo'}.`}
         onPress={() => { if (onOpen?.(visible) !== false) hide(visible._id); }} style={styles.content}>
-        <View style={[styles.icon, { backgroundColor: motion ? c.blueSoft : critical ? c.redSoft : c.amberSoft }]}><Ionicons name={icon} size={26} color={color} /></View>
+        <View style={[styles.icon, { backgroundColor: motion ? c.blueSoft : critical ? c.redSoft : c.amberSoft }]}><Icon name={icon} size={26} color={color} /></View>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={styles.brand}>{motion ? 'Cảm biến chuyển động' : visible.preview ? 'Xem trước, không phải cảnh báo thật' : critical ? 'Cảnh báo nghiêm trọng' : 'Cần chú ý'}</Text>
           <Text style={[styles.title, { color }]}>{title}</Text>
@@ -79,7 +79,7 @@ export default function AlertNotice({ onOpen }) {
         </View>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Đóng thông báo cảnh báo" hitSlop={6}
-        onPress={() => hide(visible._id)} style={styles.close}><Ionicons name="close" size={22} color={c.muted} /></Pressable>
+        onPress={() => hide(visible._id)} style={styles.close}><Icon name="close" size={22} color={c.muted} /></Pressable>
     </Animated.View>
   </View>;
 }

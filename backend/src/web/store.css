@@ -4,11 +4,9 @@
 .icon { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 
 /* Logo */
-.brand-logo { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 12px; color: #fff;
-  background: linear-gradient(135deg, var(--tblr-primary), #7c5cff); vertical-align: middle; margin-right: .5rem }
-.brand-logo.sm { width: 2rem; height: 2rem; border-radius: 9px }
-.brand-logo .icon { width: 1.4rem; height: 1.4rem }
-.brand-logo.sm .icon { width: 1.1rem; height: 1.1rem }
+.brand-logo { display: inline-block; width: 2.75rem; height: 2.75rem; vertical-align: middle; margin-right: .5rem;
+  filter: drop-shadow(0 6px 12px rgba(236, 91, 114, .28)) }
+.brand-logo.sm { width: 2rem; height: 2rem }
 .brand-name { font-size: 1.4rem; font-weight: 700; vertical-align: middle }
 
 /* Sidebar */
@@ -111,7 +109,6 @@ body::after { width: 360px; height: 360px; left: -160px; bottom: -80px }
 .btn-primary:hover { background: #ee6767; border-color: #ee6767 }
 .form-control { border-radius: 14px; background: #F3F6FB; border-color: transparent; padding: .7rem .9rem }
 .form-control:focus { background: #fff; border-color: var(--ss-coral); box-shadow: 0 0 0 3px rgba(244, 124, 124, .2) }
-.brand-logo { background: var(--ss-coral) }
 
 /* Sidebar trắng bo tròn */
 .navbar-vertical { background: #fff !important; box-shadow: var(--ss-shadow); border: 0 !important }

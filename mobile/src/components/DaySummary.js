@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { Card, styles } from './Common';
 import { useDayReport } from '../hooks/useDayReport';
 import { formatNumber } from '../utils/formatSensor';
@@ -33,7 +33,7 @@ export function Sparkline({ series, width }) {
 
 function Tile({ icon, label, value, unit, tone }) {
   return <View style={s.tile}>
-    <View style={s.tileHead}><Ionicons name={icon} size={14} color={tone || c.muted} /><Text style={s.tileLabel} numberOfLines={1}>{label}</Text></View>
+    <View style={s.tileHead}><Icon name={icon} size={14} color={tone || c.muted} /><Text style={s.tileLabel} numberOfLines={1}>{label}</Text></View>
     <Text style={[s.tileValue, tone && { color: tone }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
       {value}{unit ? <Text style={s.tileUnit}> {unit}</Text> : null}
     </Text>
@@ -49,7 +49,7 @@ export default function DaySummary({ onOpenCharts, revision }) {
     <View style={s.head}>
       <View><Text style={styles.heading}>24 giờ qua</Text><Text style={s.sub}>Tổng hợp từ MongoDB</Text></View>
       {onOpenCharts ? <Pressable accessibilityRole="button" onPress={onOpenCharts} hitSlop={8} style={({ pressed }) => [s.more, { opacity: pressed ? 0.6 : 1 }]}>
-        <Text style={s.moreText}>Biểu đồ</Text><Ionicons name="chevron-forward" size={14} color={c.text} />
+        <Text style={s.moreText}>Biểu đồ</Text><Icon name="chevron-forward" size={14} color={c.text} />
       </Pressable> : null}
     </View>
     {!report && error ? <Text style={styles.body}>{error}</Text> : null}

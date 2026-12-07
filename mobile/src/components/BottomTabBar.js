@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { colors as c, fonts as f } from '../constants/theme';
 
 // Chỉ các màn có biểu tượng ở đây mới hiện trên thanh tab; Cài đặt và Chi tiết cảm biến là màn ẩn.
@@ -19,7 +19,7 @@ export default function BottomTabBar({ state, descriptors, navigation }) {
       onPress={() => { const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true }); if (!focused && !event.defaultPrevented) navigation.navigate(route.name); }}
       onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
       style={({ pressed }) => [s.tab, { opacity: pressed ? 0.6 : 1 }]}>
-      <View style={[s.iconWrap, focused && { backgroundColor: c.coralSoft }]}><Ionicons name={focused ? icons[route.name] : `${icons[route.name]}-outline`} size={20} color={focused ? c.coral : c.muted} /></View>
+      <View style={[s.iconWrap, focused && { backgroundColor: c.coralSoft }]}><Icon name={focused ? icons[route.name] : `${icons[route.name]}-outline`} size={20} color={focused ? c.coral : c.muted} /></View>
       <Text numberOfLines={1} style={[s.label, { color: focused ? c.text : c.muted, fontFamily: focused ? f.semibold : f.regular }]}>{label}</Text>
     </Pressable>;
   })}</View>;

@@ -3,7 +3,8 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } fro
 import { useAuth } from '../hooks/AuthContext';
 import { API_URL, CONFIG_ERROR } from '../constants/config';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from '../components/Icon';
+import Logo from '../components/Logo';
 import { Button, Card, styles } from '../components/Common';
 import { colors as c, fonts as f, iridescent, radius } from '../constants/theme';
 
@@ -27,8 +28,8 @@ export default function LoginScreen() {
     <ScrollView contentContainerStyle={[styles.content, { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled">
       <LinearGradient colors={iridescent} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, padding: 22, minHeight: 170, justifyContent: 'space-between', overflow: 'hidden' }}>
         <LinearGradient pointerEvents="none" colors={['#FFFFFFB8', '#FFFFFF00']} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Ionicons name="storefront" size={15} color={c.text} /><Text style={[styles.value, { fontFamily: f.semibold }]}>SmartStore</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Logo size={34} /><Text style={[styles.value, { fontFamily: f.semibold, fontSize: 16 }]}>SmartStore</Text>
         </View>
         <View style={{ gap: 4 }}>
           <Text style={[styles.title, { fontSize: 30, lineHeight: 36 }]}>Chào mừng trở lại</Text>

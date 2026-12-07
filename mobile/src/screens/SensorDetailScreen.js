@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from '../components/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSmartStore } from '../hooks/SmartStoreContext';
 import { useDayReport } from '../hooks/useDayReport';
@@ -62,9 +62,9 @@ export default function SensorDetailScreen({ route, navigation }) {
   return <View style={{ flex: 1, backgroundColor: c.background }}>
     <ScrollView contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}>
       <LinearGradient colors={[soft, strong]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
-        <Ionicons name={card.icon} size={190} color="#FFFFFF" style={s.heroArt} />
+        <Icon name={card.icon} size={190} color="#FFFFFF" style={s.heroArt} />
         <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={back} hitSlop={8} style={({ pressed }) => [s.back, { opacity: pressed ? 0.7 : 1 }]}>
-          <Ionicons name="chevron-back" size={20} color={c.text} />
+          <Icon name="chevron-back" size={20} color={c.text} />
         </Pressable>
         <Text style={s.heroValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           {card.value}{card.unit ? <Text style={s.heroUnit}> {card.unit}</Text> : null}
@@ -97,12 +97,12 @@ export default function SensorDetailScreen({ route, navigation }) {
     <View style={[s.bottom, { paddingBottom: Math.max(insets.bottom, 14) }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Mở cảnh báo" onPress={() => navigation.navigate('Alerts')}
         style={({ pressed }) => [s.bottomSquare, { opacity: pressed ? 0.7 : 1 }]}>
-        <Ionicons name="notifications" size={22} color={strong} />
+        <Icon name="notifications" size={22} color={strong} />
       </Pressable>
       <Pressable accessibilityRole="button" onPress={() => navigation.navigate(cta.screen, cta.params)}
         style={({ pressed }) => [s.cta, { transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
         <Text style={s.ctaText}>{cta.label}</Text>
-        <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
+        <Icon name="arrow-forward" size={20} color="#FFFFFF" />
       </Pressable>
     </View>
   </View>;

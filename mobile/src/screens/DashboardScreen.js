@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from '../components/Icon';
 import { useSmartStore } from '../hooks/SmartStoreContext';
 import { useAuth } from '../hooks/AuthContext';
 import { Lamp, Message, styles } from '../components/Common';
@@ -47,7 +47,7 @@ export default function DashboardScreen({ navigation }) {
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={alerts.active.length ? `Mở ${alerts.active.length} cảnh báo` : 'Mở cảnh báo'}
         onPress={() => navigation.navigate('Alerts')} style={({ pressed }) => [s.square, { opacity: pressed ? 0.7 : 1 }]}>
-        <Ionicons name="notifications-outline" size={20} color={c.text} />
+        <Icon name="notifications-outline" size={20} color={c.text} />
         {alerts.active.length ? <View style={s.dot} /> : null}
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Mở cài đặt tài khoản" onPress={() => navigation.navigate('Settings')}
@@ -61,7 +61,7 @@ export default function DashboardScreen({ navigation }) {
       <Lamp tone={v.tone} size={8} />
       <View style={{ flex: 1 }}><Text style={s.verdictTitle} numberOfLines={1}>{v.title}</Text>
         <Text style={s.verdictDetail} numberOfLines={1}>{v.detail}</Text></View>
-      {v.tone !== 'green' ? <Ionicons name="chevron-forward" size={16} color={c.muted} /> : null}
+      {v.tone !== 'green' ? <Icon name="chevron-forward" size={16} color={c.muted} /> : null}
     </Pressable>
     {state.error || state.socketError ? <Message title="Không kết nối được máy chủ" detail={state.error || state.socketError} error onRetry={state.refresh} /> : null}
 

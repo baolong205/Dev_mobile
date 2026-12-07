@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from '../components/Icon';
 import { colors as c, fonts as f } from '../constants/theme';
 import SystemScreen from './SystemScreen';
 import AlertSettingsScreen from './AlertSettingsScreen';
@@ -16,7 +16,7 @@ export default function SettingsScreen({ route, navigation }) {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 12 }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={back} hitSlop={8}
         style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 14, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-        <Ionicons name="chevron-back" size={20} color={c.text} />
+        <Icon name="chevron-back" size={20} color={c.text} />
       </Pressable>
       <Text accessibilityRole="header" style={{ fontSize: 28, fontFamily: f.bold, color: c.text, letterSpacing: -0.8 }}>Cài đặt</Text>
     </View>

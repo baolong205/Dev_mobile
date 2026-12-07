@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9E86"/><stop offset="1" stop-color="#EC5B72"/></linearGradient>
+  <radialGradient id="shine" cx="0.22" cy="0.12" r="0.75"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.32"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+  <clipPath id="awning"><rect x="262" y="427" width="500" height="160" rx="24"/></clipPath>
+</defs>
+<rect width="1024" height="1024" rx="232" fill="url(#bg)"/><rect width="1024" height="1024" rx="232" fill="url(#shine)"/><g fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round"><path d="M464.5 313.1A62 62 0 0 1 559.5 313.1"/><path d="M423.1 278.4A116 116 0 0 1 600.9 278.4"/></g>
+<circle cx="512" cy="353" r="24" fill="#FFFFFF"/>
+<rect x="296" y="500" width="432" height="307" rx="30" fill="#FFFFFF"/>
+<rect x="334" y="612" width="96" height="88" rx="16" fill="#FFD3C8"/>
+<rect x="594" y="612" width="96" height="88" rx="16" fill="#FFD3C8"/>
+<path d="M458 807V672a20 20 0 0 1 20-20h68a20 20 0 0 1 20 20v135z" fill="#E9566B"/>
+<circle cx="545" cy="734" r="9" fill="#FFFFFF"/>
+<g clip-path="url(#awning)">
+<rect x="262" y="427" width="125" height="78" fill="#FFFFFF"/>
+<circle cx="324.5" cy="505" r="62.5" fill="#FFFFFF"/>
+<rect x="387" y="427" width="125" height="78" fill="#FFC4B5"/>
+<circle cx="449.5" cy="505" r="62.5" fill="#FFC4B5"/>
+<rect x="512" y="427" width="125" height="78" fill="#FFFFFF"/>
+<circle cx="574.5" cy="505" r="62.5" fill="#FFFFFF"/>
+<rect x="637" y="427" width="125" height="78" fill="#FFC4B5"/>
+<circle cx="699.5" cy="505" r="62.5" fill="#FFC4B5"/>
+</g>
+</svg>

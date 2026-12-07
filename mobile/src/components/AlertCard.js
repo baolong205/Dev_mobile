@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { Badge, Button, Card, Row, styles } from './Common';
 import { colors as c } from '../constants/theme';
 import { formatTime } from '../utils/formatSensor';
@@ -14,7 +14,7 @@ export default function AlertCard({ alert, acknowledge, remove, online }) {
   const icon = alert.type.startsWith('temperature') ? 'thermometer-outline' : alert.type.startsWith('humidity') ? 'water-outline' : 'warning-outline';
   const unit = alert.type.startsWith('temperature') ? '°C' : alert.type.startsWith('humidity') ? '%' : '';
   return <Card style={{ borderLeftWidth: 4, borderLeftColor: color }}>
-    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><View style={{ padding: 12, borderRadius: 16, backgroundColor: active ? c.redSoft : c.greenSoft }}><Ionicons name={icon} color={color} size={24} /></View><Text style={[styles.heading, { flex: 1 }]}>{alertLabels[alert.type] || alert.type}</Text></View>
+    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><View style={{ padding: 12, borderRadius: 16, backgroundColor: active ? c.redSoft : c.greenSoft }}><Icon name={icon} color={color} size={24} /></View><Text style={[styles.heading, { flex: 1 }]}>{alertLabels[alert.type] || alert.type}</Text></View>
     <Badge label={active ? 'Đang hoạt động' : 'Đã kết thúc'} tone={active ? caution ? 'amber' : 'red' : 'green'} />
     <Text style={styles.body}>{alert.message}</Text>
     <Row label="Mức độ" value={alert.severity === 'critical' ? 'Nghiêm trọng' : 'Cần chú ý'} />

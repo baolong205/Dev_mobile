@@ -1,25 +1,25 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { Card, styles } from './Common';
 import { colors as c } from '../constants/theme';
 import { connectionSummary } from '../utils/dashboardState';
 export function ConnectionBadge({ state }) {
   const result = connectionSummary(state);
-  return <View accessibilityLiveRegion="polite" style={s.connection}><Ionicons name={result.ready ? 'checkmark-circle' : 'cloud-offline-outline'} size={20} color={result.ready ? c.green : c.amber} /><Text style={[styles.value, { flex: 1 }]}>{result.label}</Text><Text style={s.caption}>Trực tiếp</Text></View>;
+  return <View accessibilityLiveRegion="polite" style={s.connection}><Icon name={result.ready ? 'checkmark-circle' : 'cloud-offline-outline'} size={20} color={result.ready ? c.green : c.amber} /><Text style={[styles.value, { flex: 1 }]}>{result.label}</Text><Text style={s.caption}>Trực tiếp</Text></View>;
 }
 export function MotionModeCards({ state }) {
   return <View style={s.grid}>
-    <Card style={s.half}><Ionicons name="walk-outline" color={c.primary} size={28} /><Text style={styles.value}>Chuyển động PIR</Text>
+    <Card style={s.half}><Icon name="walk-outline" color={c.primary} size={28} /><Text style={styles.value}>Chuyển động PIR</Text>
       <Text style={[s.status, { color: !state.reading || state.stale ? c.muted : state.reading.motion ? c.green : c.primary }]}>{!state.reading ? 'Chưa có dữ liệu' : state.reading.motion ? 'Có chuyển động' : 'Không có chuyển động'}</Text>{state.stale && state.reading ? <Text style={s.caption}>Dữ liệu cũ</Text> : null}</Card>
-    <Card style={s.half}><Ionicons name="bulb-outline" color={c.primary} size={28} /><Text style={styles.value}>Chế độ LED</Text>
+    <Card style={s.half}><Icon name="bulb-outline" color={c.primary} size={28} /><Text style={styles.value}>Chế độ LED</Text>
       <Text style={s.status}>{state.ledState ? state.ledState.mode === 'auto' ? 'AUTO' : 'MANUAL' : 'Chưa xác định'}</Text>
       <Text style={s.caption}>{state.ledState ? state.controlReady ? 'ESP32 đã xác nhận' : 'Trạng thái cần cập nhật' : 'Chờ phản hồi ESP32'}</Text></Card>
   </View>;
 }
 export function LEDStatusCard({ state }) {
   const actual = state.ledState && (!state.reading || Date.parse(state.ledState.receivedAt) >= Date.parse(state.reading.receivedAt)) ? state.ledState : state.reading;
-  return <Card><View style={s.line}><Ionicons name="bulb-outline" size={23} color={c.primary} /><Text style={styles.heading}>Trạng thái LED</Text></View>
+  return <Card><View style={s.line}><Icon name="bulb-outline" size={23} color={c.primary} /><Text style={styles.heading}>Trạng thái LED</Text></View>
     <View style={s.grid}>{['ledGreen', 'ledRed'].map((key, index) => {
       const value = actual?.[key], color = value === true ? index ? c.red : c.green : c.muted;
       return <View key={key} style={[s.led, { backgroundColor: value === true ? index ? c.redSoft : c.greenSoft : c.background }]}>
@@ -35,7 +35,7 @@ export function SystemSummaryCard({ state }) {
     ['settings-outline', 'Chế độ vận hành', !state.ledState ? 'Chưa xác định' : `${state.ledState.mode === 'auto' ? 'Tự động (AUTO)' : 'Thủ công (MANUAL)'}${state.controlReady ? '' : ' · Cũ'}`],
   ];
   return <Card><Text style={styles.heading}>Tóm tắt nhanh hệ thống</Text>{rows.map(([icon, label, value]) => <View key={label} style={s.summaryRow}>
-    <Ionicons name={icon} size={20} color={c.primary} /><Text style={[styles.body, { flex: 1 }]}>{label}</Text><Text style={[styles.value, { flex: 1, textAlign: 'right', fontSize: 12 }]}>{value}</Text>
+    <Icon name={icon} size={20} color={c.primary} /><Text style={[styles.body, { flex: 1 }]}>{label}</Text><Text style={[styles.value, { flex: 1, textAlign: 'right', fontSize: 12 }]}>{value}</Text>
   </View>)}</Card>;
 }
 const s = StyleSheet.create({

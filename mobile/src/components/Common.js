@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { colors as c, fonts as f, onPhoto, onPhotoMuted, radius, shadow, spacing, typography } from '../constants/theme';
 import SmartStoreHeader from './SmartStoreHeader';
 
@@ -32,7 +32,7 @@ export function Button({ title, onPress, disabled = false, variant = 'primary', 
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [styles.button, { backgroundColor: palette.bg, borderColor: palette.border,
       opacity: disabled ? 0.4 : pressed ? 0.78 : 1, transform: [{ scale: pressed && !disabled ? 0.98 : 1 }] }]}>
-    {icon ? <Ionicons name={icon} size={18} color={palette.ink} /> : null}
+    {icon ? <Icon name={icon} size={18} color={palette.ink} /> : null}
     <Text style={[styles.buttonText, { color: palette.ink }]}>{title}</Text>
   </Pressable>;
 }
@@ -42,7 +42,7 @@ export function RoundAction({ icon, label, onPress, disabled = false, active = f
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, selected: active }}
     disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.round, { opacity: disabled ? 0.4 : pressed ? 0.7 : 1 }]}>
     <View style={[styles.roundIcon, active && { backgroundColor: c.coral, borderColor: c.coral }]}>
-      <Ionicons name={icon} size={20} color={active ? '#FFFFFF' : c.text} />
+      <Icon name={icon} size={20} color={active ? '#FFFFFF' : c.text} />
     </View>
     <Text numberOfLines={2} style={styles.roundLabel}>{label}</Text>
   </Pressable>;
@@ -74,7 +74,7 @@ export function FilterChip({ title, selected, onPress }) {
 export function Message({ title, detail, loading = false, error = false, onRetry }) {
   return <Card><View style={{ gap: 10 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      {loading ? <ActivityIndicator color={c.text} /> : <Ionicons name={error ? 'cloud-offline-outline' : 'file-tray-outline'} size={20} color={error ? c.amber : c.muted} />}
+      {loading ? <ActivityIndicator color={c.text} /> : <Icon name={error ? 'cloud-offline-outline' : 'file-tray-outline'} size={20} color={error ? c.amber : c.muted} />}
       <Text style={styles.heading}>{title}</Text>
     </View>
     {detail ? <Text style={styles.body}>{detail}</Text> : null}

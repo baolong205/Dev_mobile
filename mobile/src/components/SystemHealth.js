@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { Card, Lamp, styles } from './Common';
 import { colors as c, fonts as f } from '../constants/theme';
 import { systemHealth } from '../utils/dashboardState';
@@ -24,7 +24,7 @@ export default memo(function SystemHealth({ state }) {
         {index ? <View style={[s.link, { backgroundColor: node.tone === 'green' && nodes[index - 1].tone === 'green' ? c.green : c.border }]} /> : null}
         <View style={s.node}>
           <View style={[s.icon, { backgroundColor: TINT[node.tone] }]}>
-            <Ionicons name={node.icon} size={20} color={INK[node.tone]} />
+            <Icon name={node.icon} size={20} color={INK[node.tone]} />
             <View style={s.lamp}><Lamp tone={node.tone} size={7} /></View>
           </View>
           <Text style={s.label} numberOfLines={1}>{node.label}</Text>

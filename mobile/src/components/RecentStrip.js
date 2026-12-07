@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { colors as c, fonts as f } from '../constants/theme';
 import { styles } from './Common';
 
@@ -15,7 +15,7 @@ const time = value => new Date(value).toLocaleTimeString('vi-VN', { hour: '2-dig
 /** Mục "Gần đây" (như hàng "Popular"): ô vuông màu pastel vuốt ngang, mỗi ô một sự kiện. */
 export default function RecentStrip({ items }) {
   if (!items.length) {
-    return <View style={s.empty}><Ionicons name="sparkles-outline" size={18} color={c.muted} />
+    return <View style={s.empty}><Icon name="sparkles-outline" size={18} color={c.muted} />
       <Text style={[styles.body, { flex: 1, fontSize: 13 }]}>Chưa có hoạt động trong phiên này. Khi có người đi qua hoặc bạn bật/tắt đèn, sự kiện sẽ hiện ở đây.</Text></View>;
   }
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 8 }}>
@@ -23,7 +23,7 @@ export default function RecentStrip({ items }) {
       const look = item.kind === 'alert' && item.tone === 'red' ? { ...LOOK.alert, bg: '#FBC4C4', ink: c.red } : LOOK[item.kind] || LOOK.info;
       return <View key={item.id} style={s.item} accessibilityLabel={`${item.title}, lúc ${time(item.at)}`}>
         <View style={[s.tile, { backgroundColor: look.bg }]}>
-          <Ionicons name={look.icon} size={34} color={look.ink} />
+          <Icon name={look.icon} size={34} color={look.ink} />
           <View style={s.time}><Text style={s.timeText}>{time(item.at)}</Text></View>
         </View>
         <Text style={s.caption} numberOfLines={2}>{item.title}</Text>

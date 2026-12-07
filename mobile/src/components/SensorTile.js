@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { colors as c, fonts as f } from '../constants/theme';
 
 /**
@@ -13,7 +13,7 @@ export default memo(function SensorTile({ card, onPress, width = 172 }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={`${card.title}: ${card.value} ${card.unit}. Mở chi tiết`}
     onPress={onPress} style={({ pressed }) => [s.wrap, { width, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
     <LinearGradient colors={[soft, strong]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.card}>
-      <Ionicons name={card.icon} size={118} color="#FFFFFF" style={s.art} />
+      <Icon name={card.icon} size={118} color="#FFFFFF" style={s.art} />
       <Text style={s.source} numberOfLines={1}>{card.source}</Text>
       <Text style={s.title} numberOfLines={1}>{card.title}</Text>
       <View style={{ flex: 1 }} />
@@ -22,7 +22,7 @@ export default memo(function SensorTile({ card, onPress, width = 172 }) {
       </Text>
       <View style={s.foot}>
         <View style={s.status}><Text style={s.statusText} numberOfLines={1}>{card.status}</Text></View>
-        <View style={s.go}><Ionicons name="arrow-forward" size={16} color={strong} /></View>
+        <View style={s.go}><Icon name="arrow-forward" size={16} color={strong} /></View>
       </View>
     </LinearGradient>
   </Pressable>;
