@@ -1,5 +1,6 @@
 import { API_URL, CONFIG_ERROR } from '../constants/config.js';
 import { authHeaders, session } from './session.js';
+import { t } from '../i18n.js';
 
 async function request(path, method, data) {
   if (CONFIG_ERROR) throw new Error(CONFIG_ERROR);
@@ -10,10 +11,10 @@ async function request(path, method, data) {
       headers: authHeaders({ 'Content-Type': 'application/json' }), ...(data !== undefined ? { body: JSON.stringify(data) } : {}) });
     const body = await response.json().catch(() => ({}));
     if (response.status === 401) session.expire();
-    if (!response.ok || body.success !== true) throw new Error(body.error?.message || `Lỗi thông báo (HTTP ${response.status}).`);
+    if (!response.ok || body.success !== true) throw new Error(body.error?.message || t('Lỗi thông báo (HTTP {0}).', response.status));
     return body.data;
   } catch (error) {
-    if (error.name === 'AbortError') throw new Error('Quá thời gian chờ Backend.');
+    if (error.name === 'AbortError') throw new Error(t('Quá thời gian chờ Backend.'));
     throw error;
   } finally { clearTimeout(timer); }
 }

@@ -1,4 +1,5 @@
 import { normalizeReading } from './formatSensor.js';
+import { t } from '../i18n.js';
 export function createMotionDetector({ staleMs = 10000, cooldownMs = 10000 } = {}) {
   let previous = null, lastNotice = -Infinity;
   return {
@@ -14,7 +15,7 @@ export function createMotionDetector({ staleMs = 10000, cooldownMs = 10000 } = {
       if (!rising || now - lastNotice < cooldownMs) return null;
       lastNotice = now;
       return { _id: `motion-${row.controlSession || 'legacy'}-${time}`, type: 'motion', severity: 'info',
-        receivedAt: row.receivedAt, message: 'PIR vừa phát hiện chuyển động tại cửa hàng.' };
+        receivedAt: row.receivedAt, message: t('PIR vừa phát hiện chuyển động tại cửa hàng.') };
     },
   };
 }

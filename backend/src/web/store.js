@@ -13,8 +13,8 @@ function render() {
   const fresh = leds && Date.now() - Date.parse(leds.receivedAt) < 10000;
   const online = socket?.connected && broker && fresh;
   const chip = el('connection');
-  chip.textContent = !socket?.connected ? 'Chưa kết nối máy chủ' : !broker ? 'MQTT chưa sẵn sàng' : !fresh ? 'Đang chờ ESP32' : 'Đang nhận dữ liệu';
-  chip.dataset.tone = online ? 'ok' : 'warn';
+  el('connection-text').textContent = !socket?.connected ? 'Chưa kết nối máy chủ' : !broker ? 'MQTT chưa sẵn sàng' : !fresh ? 'Đang chờ ESP32' : 'Đang nhận dữ liệu';
+  chip.classList.toggle('status-green', !!online); chip.classList.toggle('status-orange', !online);
   const value = (n, unit) => Number.isFinite(n) ? `${n.toLocaleString('vi-VN')} ${unit}` : '—';
   const temp = el('temp'); temp.replaceChildren(Number.isFinite(reading?.temperature) ? reading.temperature.toLocaleString('vi-VN') : '—');
   if (Number.isFinite(reading?.temperature)) { const u = document.createElement('span'); u.textContent = ' °C'; temp.append(u); }
@@ -65,9 +65,9 @@ el('login').onsubmit = async event => {
     socket = io({auth:{token},transports:['polling'],autoConnect:false});
     socket.on('connect', render);
     socket.on('connect_error', e => { if (e.data?.code === 'INVALID_TOKEN' || e.data?.code === 'AUTH_REQUIRED') logout('Phiên hết hạn. Hãy đăng nhập lại.'); else { render(); say('Không kết nối được máy chủ.'); } });
-    socket.on('disconnect', () => { if (pending) say('Mất kết nối. Chưa xác nhận lệnh.'); clearPending(); leds = null; broker = false; render(); });
-    socket.on('system:status', s => { broker = s.mqtt?.connected && s.mqtt?.subscribed; render(); });
-    const sample = r => { if (!reading || Date.parse(r.receivedAt) >= Date.parse(reading.receivedAt)) reading = r; render(); };
+    socket.on('disconnect', () => { window.dispatchEvent(new CustomEvent('smartstore:status', {detail:null})); if (pending) say('Mất kết nối. Chưa xác nhận lệnh.'); clearPending(); leds = null; broker = false; render(); });
+    socket.on('system:status', s => { broker = s.mqtt?.connected && s.mqtt?.subscribed; window.dispatchEvent(new CustomEvent('smartstore:status', {detail:s})); render(); });
+    const sample = r => { if (!reading || Date.parse(r.receivedAt) >= Date.parse(reading.receivedAt)) { reading = r; window.dispatchEvent(new CustomEvent('smartstore:reading', {detail:r})); } render(); };
     socket.on('sensor:latest',sample); socket.on('sensor:update',sample);
     socket.on('led:state', s => { leds = s; render(); });
     socket.on('led:result', r => { if (!pending || r.requestId !== pending.id) return; clearPending(); say(r.status === 'applied' ? 'ESP32 đã xác nhận lệnh.' : r.message || 'Lệnh chưa được xác nhận.'); render(); });
@@ -85,10 +85,12 @@ el('controls').onclick = e => {
 };
 // Cho mô hình 3D (store3d.js) đọc trạng thái và bật/tắt đèn qua cùng đường lệnh, cùng điều kiện khóa.
 window.smartStore = {
+  connected: () => !!socket?.connected,
+  lastReading: () => reading,
   state() {
     const fresh = leds && Date.now() - Date.parse(leds.receivedAt) < 10000;
     return { ledGreen: leds?.ledGreen === true, ledRed: leds?.ledRed === true, motion: reading?.motion === true,
-      temperature: reading?.temperature, online: !!(socket?.connected && fresh), canControl: !el('controls').disabled };
+      temperature: reading?.temperature, humidity: reading?.humidity, online: !!(socket?.connected && fresh), canControl: !el('controls').disabled };
   },
   toggle(key) {
     render();

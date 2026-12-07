@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 export function normalizeReading(value) {
   if (!value || typeof value !== 'object') return null;
   if (!['temperature', 'humidity'].every(key => value[key] === null ||
@@ -15,7 +16,7 @@ export function formatNumber(value) {
   return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(1) : '--';
 }
 export function formatTime(value) {
-  return value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('vi-VN') : 'Chưa có dữ liệu';
+  return value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('vi-VN') : t('Chưa có dữ liệu');
 }
 export function isStale(reading, now, threshold) {
   return !reading || now - Date.parse(reading.receivedAt) > threshold;

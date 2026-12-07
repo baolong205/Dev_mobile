@@ -6,7 +6,8 @@ import { Card, styles } from './Common';
 import { createStoreScene } from '../three/storeScene';
 import { ledToggleCommand } from '../utils/ledState';
 import { useAuth } from '../hooks/AuthContext';
-import { colors as c, fonts as f } from '../constants/theme';
+import { colors as c, fonts as f, themed } from '../constants/theme';
+import { t } from '../i18n.js';
 
 /**
  * Expo Go cũ gắn context WebGL 2 thật (gl.supportsWebGL2) vào lớp WebGLRenderingContext, nên three ≥ r163
@@ -34,7 +35,7 @@ export default function Store3D({ state }) {
   const online = Boolean(controlReady && ledState);
   useEffect(() => {
     store.current?.update({ ledGreen: ledState?.ledGreen === true, ledRed: ledState?.ledRed === true,
-      motion: reading?.motion === true, temperature: reading?.temperature, online });
+      motion: reading?.motion === true, temperature: reading?.temperature, humidity: reading?.humidity, online });
   }, [ledState, reading, online]);
 
   // Giữ hàm mới nhất cho PanResponder (được tạo một lần).
@@ -58,7 +59,7 @@ export default function Store3D({ state }) {
       if (!key) return;
       const l = latest.current;
       if (!l.canControl) {
-        setMessage(!l.isAdmin ? 'Chỉ tài khoản admin được bật/tắt đèn.' : !l.controlReady ? 'Chưa có trạng thái mới từ ESP32; tạm khóa điều khiển.' : 'Đang chờ ESP32 xác nhận lệnh trước.');
+        setMessage(!l.isAdmin ? t('Chỉ tài khoản admin được bật/tắt đèn.') : !l.controlReady ? t('Chưa có trạng thái mới từ ESP32; tạm khóa điều khiển.') : t('Đang chờ ESP32 xác nhận lệnh trước.'));
         return;
       }
       setMessage(null);
@@ -87,7 +88,7 @@ export default function Store3D({ state }) {
       scene.resize(width, height);
       store.current = scene;
       scene.update({ ledGreen: ledState?.ledGreen === true, ledRed: ledState?.ledRed === true,
-        motion: reading?.motion === true, temperature: reading?.temperature, online });
+        motion: reading?.motion === true, temperature: reading?.temperature, humidity: reading?.humidity, online });
       let last = Date.now();
       const loop = () => {
         const now = Date.now(); scene.tick(now - last); last = now;
@@ -100,19 +101,19 @@ export default function Store3D({ state }) {
   }
 
   return <Card>
-    <Text style={styles.heading}>Cửa hàng 3D</Text>
+    <Text style={styles.heading}>{t('Cửa hàng 3D')}</Text>
     {failed ? <View style={{ gap: 4 }}>
-      <Text style={styles.body}>Thiết bị này không hiển thị được mô hình 3D. Các điều khiển đèn bên dưới vẫn dùng bình thường.</Text>
-      <Text selectable style={[styles.body, { fontSize: 12 }]}>Chi tiết lỗi: {String(failed)}</Text>
+      <Text style={styles.body}>{t('Thiết bị này không hiển thị được mô hình 3D. Các điều khiển đèn bên dưới vẫn dùng bình thường.')}</Text>
+      <Text selectable style={[styles.body, { fontSize: 12 }]}>{t('Chi tiết lỗi:')} {String(failed)}</Text>
     </View>
       : <View style={s.stage} onLayout={e => { size.current = e.nativeEvent.layout; }} {...responder.panHandlers}
-        accessibilityLabel="Mô hình 3D cửa hàng: đèn xanh, đèn đỏ, cảm biến chuyển động và nhiệt kế">
+        accessibilityLabel={t('Mô hình 3D cửa hàng: đèn xanh, đèn đỏ, cảm biến chuyển động, nhiệt kế và màn hình nhiệt độ, độ ẩm')}>
         <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} />
       </View>}
-    <Text style={[s.hint, message && { color: c.amber }]}>{message || (!online ? 'Chưa có dữ liệu mới từ ESP32: mô hình đang hiển thị đèn tắt.' : 'Kéo để xoay · Chạm vào bóng đèn để bật/tắt.')}</Text>
+    <Text style={[s.hint, message && { color: c.amber }]}>{message || (!online ? t('Chưa có dữ liệu mới từ ESP32: mô hình đang hiển thị đèn tắt.') : t('Kéo để xoay · Chạm vào bóng đèn để bật/tắt.'))}</Text>
   </Card>;
 }
-const s = StyleSheet.create({
-  stage: { height: 280, borderRadius: 18, overflow: 'hidden', backgroundColor: '#EEF1F6' },
+const s = themed(() => ({
+  stage: { height: 280, borderRadius: 18, overflow: 'hidden', backgroundColor: c.sunken },
   hint: { fontSize: 13, lineHeight: 19, fontFamily: f.regular, color: c.muted },
-});
+}));

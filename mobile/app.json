@@ -12,7 +12,11 @@
       "package": "com.smartstore.mobile",
       "permissions": [
         "POST_NOTIFICATIONS"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F37676"
+      }
     },
     "plugins": [
       "expo-font",
@@ -21,9 +25,22 @@
       [
         "expo-notifications",
         {
-          "color": "#2563EB"
+          "color": "#EC5B72"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#EEF2F8"
         }
       ]
-    ]
+    ],
+    "icon": "./assets/icon.png",
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { alertsApi } from '../services/alertService';
 import { getSocket } from '../services/socketService';
 import { mergeAlerts, dismissAlertNotice, createNoticePreview } from '../utils/alertData';
+import { t } from '../i18n.js';
 export function useAlerts() {
   const [active, setActive] = useState([]), [settings, setSettings] = useState(null), [quality, setQuality] = useState(null);
   const [error, setError] = useState(null), [loading, setLoading] = useState(true), [notice, setNotice] = useState(null);
@@ -15,7 +16,7 @@ export function useAlerts() {
     const controller = new AbortController(); controllers.current.add(controller);
     try {
       const [rows, config] = await Promise.all([alertsApi.active(controller.signal), alertsApi.settings(controller.signal)]);
-      if (!Array.isArray(rows) || !config || typeof config.sensorVerified !== 'boolean') throw new Error('Phản hồi cảnh báo không hợp lệ.');
+      if (!Array.isArray(rows) || !config || typeof config.sensorVerified !== 'boolean') throw new Error(t('Phản hồi cảnh báo không hợp lệ.'));
       if (!mounted.current || epoch !== generation.current || version !== eventRevision.current) return;
       setActive(mergeAlerts([], rows).filter(row => row.status === 'ACTIVE')); setSettings(config); setError(null);
       // REST hydration is never a new-notification source.

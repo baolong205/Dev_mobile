@@ -1,0 +1,42 @@
+// Ảnh dùng trong app, lấy từ Unsplash (giấy phép Unsplash: dùng miễn phí, không bắt buộc ghi nguồn — vẫn ghi để minh bạch).
+// file: đường dẫn trong backend/media (phục vụ tại /media/<file>); id: mã ảnh trên https://unsplash.com/photos/<id>;
+// photo: tên file gốc trên CDN https://images.unsplash.com/photo-<photo> (link /download của Unsplash cần đăng nhập).
+module.exports = [
+  // Ảnh nền màn chi tiết cảm biến
+  { file: 'sensors/temperature.jpg', id: 'ynwGXMkpYcY', photo: '1560977501-7cb367eccebe', title: 'Nhiệt kế giữa cây xanh' },
+  { file: 'sensors/humidity.jpg', id: '1YHXFeOYpN0', photo: '1515694346937-94d85e41e6f0', title: 'Giọt nước trên kính' },
+  { file: 'sensors/motion.jpg', id: 'ivfp_yxZuYQ', photo: '1604719312566-8912e9227c6a', title: 'Lối đi trong cửa hàng' },
+  { file: 'sensors/light.jpg', id: '1NTFSnV-KLs', photo: '1507494924047-60b8ee826ca9', title: 'Bóng đèn cổ điển đang sáng' },
+  // Ảnh sản phẩm
+  { file: 'products/sua-tuoi.jpg', id: '7IO2SZYWbp4', photo: '1585083969600-495ee7e3604b', title: 'Sữa tươi' },
+  { file: 'products/nuoc-suoi.jpg', id: 'edBR3b2JAuA', photo: '1616118132534-381148898bb4', title: 'Nước suối' },
+  { file: 'products/nuoc-khoang.jpg', id: 'X02Dx4s1s_0', photo: '1788375077205-76daee0b1e51', title: 'Nước khoáng' },
+  { file: 'products/nuoc-cam.jpg', id: 'MRV3pPVzYKM', photo: '1782135425645-7e7f5d141073', title: 'Nước cam' },
+  { file: 'products/nuoc-ngot.jpg', id: 'nZvTEtAc024', photo: '1696739696220-8d2e27465662', title: 'Nước ngọt có ga' },
+  { file: 'products/ca-phe.jpg', id: 'obV_LM0KjxY', photo: '1524350876685-274059332603', title: 'Cà phê hạt' },
+  { file: 'products/bia-lon.jpg', id: 'tv6x6Z3q5YI', photo: '1767336495892-e66d9a2445de', title: 'Bia lon' },
+  { file: 'products/tra-xanh.jpg', id: 'EP2Rm4xFfzg', photo: '1777500393733-6ae9b0b9acb3', title: 'Trà xanh đóng chai' },
+  { file: 'products/sua-chua.jpg', id: 'VnXAdRS6Yt4', photo: '1649118173382-dad295004282', title: 'Sữa chua' },
+  { file: 'products/socola.jpg', id: 'TzN2odwnesg', photo: '1623660053975-cf75a8be0908', title: 'Socola' },
+  { file: 'products/banh-quy.jpg', id: 'kID9sxbJ3BQ', photo: '1558961363-fa8fdf82db35', title: 'Bánh quy bơ' },
+  { file: 'products/banh-quy-socola.jpg', id: '4Mh3AjljekQ', photo: '1634188023615-7e08901193b6', title: 'Bánh quy socola chip' },
+  { file: 'products/keo-deo.jpg', id: 'YNglrBlugBM', photo: '1635342219731-4ae2bf39e1e9', title: 'Kẹo dẻo' },
+  { file: 'products/snack-khoai-tay.jpg', id: 'CoiePy_UbjY', photo: '1760997707695-f0b5527e5de9', title: 'Snack khoai tây' },
+  { file: 'products/banh-mi.jpg', id: 'bph0kUmAoXc', photo: '1554475659-9fd915c8f156', title: 'Bánh mì baguette' },
+  { file: 'products/trung-ga.jpg', id: 'leOh1CzRZVQ', photo: '1506976785307-8732e854ad03', title: 'Trứng gà' },
+  { file: 'products/chuoi.jpg', id: 'DkTuGvgPotA', photo: '1603833665858-e61d17a86224', title: 'Chuối' },
+  { file: 'products/tao-do.jpg', id: 'wXuzS9xR49M', photo: '1560806887-1e4cd0b6cbd6', title: 'Táo đỏ' },
+  { file: 'products/xa-lach.jpg', id: '5MU_4hPl67Y', photo: '1640958904159-51ae08bd3412', title: 'Xà lách' },
+  { file: 'products/pho-mai.jpg', id: 'JJcT6VJWDlg', photo: '1683314573422-649a3c6ad784', title: 'Phô mai' },
+  { file: 'products/xuc-xich.jpg', id: 'IOsbvrk8q6E', photo: '1770222341238-15b5665fa1ce', title: 'Xúc xích' },
+  { file: 'products/gao.jpg', id: '-LdilhDx3sk', photo: '1586201375761-83865001e31c', title: 'Gạo' },
+  { file: 'products/mi-goi.jpg', id: '0iQWh6DRHGY', photo: '1788519037004-a7e003f0037d', title: 'Mì gói' },
+  { file: 'products/dau-an.jpg', id: '47Pg5Eswnnk', photo: '1638324396229-632af05042dd', title: 'Dầu ăn' },
+  { file: 'products/nuoc-tuong.jpg', id: 'ATxGPpMa-CY', photo: '1678312547334-a815c0024e98', title: 'Nước tương' },
+  { file: 'products/duong.jpg', id: 'AQv1UhsnkqE', photo: '1769259397222-33e425659c43', title: 'Đường' },
+  { file: 'products/dau-goi.jpg', id: 'K1k8M_bb2bM', photo: '1747858989102-cca0f4dc4a11', title: 'Dầu gội' },
+  { file: 'products/nuoc-rua-chen.jpg', id: '3Ipi_WDIupw', photo: '1691057183900-0a0f9ddbf6e4', title: 'Nước rửa chén' },
+  { file: 'products/giay-ve-sinh.jpg', id: 'jEMcrcWSf3M', photo: '1631524254770-03abe3f42a0d', title: 'Giấy vệ sinh' },
+  { file: 'products/xa-phong.jpg', id: 'FbrDS0jY_Hw', photo: '1546552768-9e3a94b38a59', title: 'Xà phòng' },
+  { file: 'products/kem-danh-rang.jpg', id: 'VexumLYChx0', photo: '1763048819607-ea55217cff34', title: 'Kem đánh răng' },
+];

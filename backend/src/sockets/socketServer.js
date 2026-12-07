@@ -79,6 +79,7 @@ function createSocketServer(httpServer, { cors, getStatus, getLatest, database, 
     },
     publishStatus,
     publishStoreChange() { if (!closed) io.emit('store:changed'); },
+    publishInventoryChange() { if (!closed) io.emit('inventory:changed'); },
     publishAlert(event, data) {
       if (!closed && ['alert:created', 'alert:updated', 'alert:resolved', 'alert:deleted', 'alert:settings:updated', 'sensor:quality'].includes(event)) io.emit(event, data);
     },

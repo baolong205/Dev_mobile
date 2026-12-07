@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { Card } from './Common';
 import { colors as c, fonts as f } from '../constants/theme';
 import { formatNumber } from '../utils/formatSensor';
@@ -10,7 +10,7 @@ export default memo(function SensorCard({ title, icon, value, unit }) {
   return <Card style={{ flex: 1, minWidth: 0, padding: 16, gap: 10 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c.background, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name={icon} size={16} color={c.text} />
+        <Icon name={icon} size={16} color={c.text} />
       </View>
       <Text numberOfLines={2} style={{ flex: 1, fontSize: 12, lineHeight: 16, fontFamily: f.regular, color: c.muted }}>{title}</Text>
     </View>

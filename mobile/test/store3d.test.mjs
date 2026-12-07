@@ -2,7 +2,23 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { createStoreScene, temperatureColor } from '../src/three/storeScene.js';
+import { createStoreScene, displayDigits, temperatureColor } from '../src/three/storeScene.js';
+
+test('LED display shows fresh temperature/humidity and dashes when data is stale', () => {
+  assert.deepEqual(displayDigits({ temperature: 27.44, humidity: 65.4, online: true }), { temp: ['2', '7', '4'], hum: ['6', '5'] });
+  assert.deepEqual(displayDigits({ temperature: 8.06, humidity: 7, online: true }), { temp: [' ', '8', '1'], hum: [' ', '7'] });
+  assert.deepEqual(displayDigits({ temperature: -3.2, humidity: 120, online: true }), { temp: ['-', '3', '2'], hum: ['9', '9'] });
+  assert.deepEqual(displayDigits({ temperature: 27, humidity: 60, online: false }), { temp: ['-', '-', '-'], hum: ['-', '-'] }, 'stale data is not shown as current');
+  assert.deepEqual(displayDigits({ temperature: null, humidity: undefined, online: true }), { temp: ['-', '-', '-'], hum: ['-', '-'] });
+});
+
+test('static parts are merged so the detailed store stays light to draw', () => {
+  const store = createStoreScene();
+  let meshes = 0;
+  store.scene.traverse(o => { if (o.isMesh) meshes++; });
+  assert.ok(meshes < 260, `expected merged scene, got ${meshes} meshes`);
+  store.dispose();
+});
 
 test('thermometer colour goes blue → green → amber → red with temperature', () => {
   const hex = t => temperatureColor(t).getHex();

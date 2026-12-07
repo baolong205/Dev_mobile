@@ -2,133 +2,272 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#101318" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#E7EDF7" />
     <title>SmartStore</title>
+    <!-- Giao diện dựa trên Tabler (https://tabler.io, giấy phép MIT), phục vụ cục bộ từ /vendor/tabler. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/vendor/tabler/css/tabler.min.css" />
     <link rel="stylesheet" href="/store.css" />
+    <script defer src="/vendor/tabler/js/tabler.min.js"></script>
     <script defer src="/socket.io/socket.io.js"></script>
     <script defer src="/store.js"></script>
     <script defer src="/tabs.js"></script>
+    <script defer src="/dashboard.js"></script>
     <script type="module" src="/store3d.js"></script>
   </head>
   <body>
-    <main>
-      <form id="login">
-        <header class="plate">
-          <b>SmartStore</b>
-          <h1>Chào mừng trở lại</h1>
-          <p>Đăng nhập để xem tình trạng cửa hàng của bạn.</p>
-        </header>
-        <div class="card">
-          <label
-            >Tên đăng nhập<input
-              name="username"
-              autocomplete="username"
-              autocapitalize="none"
-              required /></label
-          ><label
-            >Mật khẩu<input
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              required /></label
-          ><button class="primary">Đăng nhập</button>
+    <!-- ========== Đăng nhập (Tabler sign-in) ========== -->
+    <form id="login" class="page page-center">
+      <div class="container container-tight py-4">
+        <div class="text-center mb-4">
+          <img class="brand-logo" src="/favicon.svg" alt="" width="44" height="44" />
+          <span class="brand-name">SmartStore</span>
         </div>
-      </form>
-      <section id="dashboard" hidden>
-        <header class="photo">
-          <div class="brand">
-            SmartStore
-            <button
-              data-go="settings"
-              id="avatar"
-              aria-label="Mở cài đặt tài khoản"
-            >
-              S
-            </button>
+        <div class="card card-md">
+          <div class="card-body">
+            <h2 class="h2 text-center mb-2">Chào mừng trở lại</h2>
+            <p class="text-secondary text-center mb-4">Đăng nhập để xem tình trạng cửa hàng của bạn.</p>
+            <div class="mb-3">
+              <label class="form-label" for="username">Tên đăng nhập</label>
+              <input id="username" class="form-control" name="username" autocomplete="username" autocapitalize="none" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="password">Mật khẩu</label>
+              <input id="password" class="form-control" name="password" type="password" autocomplete="current-password" required />
+            </div>
+            <div class="form-footer"><button class="btn btn-primary w-100">Đăng nhập</button></div>
           </div>
-          <small>Tổng quan cửa hàng</small>
-          <h1 id="heading">Trang chủ</h1>
-        </header>
-        <section data-panel="home">
-          <div class="plate hero">
-            <div class="hero-top"><span id="connection" class="chip"></span><small id="stamp">—</small></div>
-            <p class="muted">Nhiệt độ trong cửa hàng</p>
-            <strong id="temp">—</strong>
-            <div class="facts">
-              <div><small>Độ ẩm</small><b id="humidity">—</b></div>
-              <div><small>Chuyển động</small><b id="motion">—</b></div>
-              <div><small>Đèn</small><b id="lights">—</b></div>
+        </div>
+        <p class="text-center text-secondary mt-3 small">Hệ thống giám sát cửa hàng · ESP32 · MQTT · MongoDB</p>
+      </div>
+    </form>
+
+    <!-- ========== Dashboard ========== -->
+    <div id="dashboard" class="page" hidden>
+      <aside class="navbar navbar-vertical navbar-expand-lg">
+        <div class="container-fluid">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Mở menu">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="navbar-brand navbar-brand-autodark">
+            <img class="brand-logo sm" src="/favicon.svg" alt="" width="44" height="44" />
+            SmartStore
+          </div>
+          <div class="navbar-nav flex-row d-lg-none">
+            <button type="button" class="avatar avatar-sm" data-go="settings" aria-label="Mở cài đặt tài khoản"><span class="avatar-letter">S</span></button>
+          </div>
+          <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="Điều hướng chính">
+            <ul class="navbar-nav pt-lg-3">
+              <li class="nav-item"><a class="nav-link" href="#" data-go="home">
+                <span class="nav-link-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+                <span class="nav-link-title">Trang chủ</span></a></li>
+              <li class="nav-item"><a class="nav-link" href="#" data-go="charts">
+                <span class="nav-link-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"/></svg></span>
+                <span class="nav-link-title">Biểu đồ</span></a></li>
+              <li class="nav-item"><a class="nav-link" href="#" data-go="history">
+                <span class="nav-link-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>
+                <span class="nav-link-title">Lịch sử</span></a></li>
+              <li class="nav-item"><a class="nav-link" href="#" data-go="alerts">
+                <span class="nav-link-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span>
+                <span class="nav-link-title">Cảnh báo</span></a></li>
+              <li class="nav-item"><a class="nav-link" href="#" data-go="settings">
+                <span class="nav-link-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></span>
+                <span class="nav-link-title">Cài đặt</span></a></li>
+            </ul>
+            <div class="sidebar-user d-none d-lg-flex">
+              <span class="avatar avatar-sm" id="avatar">S</span>
+              <div><div class="fw-semibold" id="side-user">—</div><div class="small text-secondary" id="side-role">—</div></div>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="page-wrapper">
+        <div class="page-header d-print-none">
+          <div class="container-xl">
+            <div class="row g-2 align-items-center">
+              <div class="col">
+                <div class="page-pretitle">Tổng quan cửa hàng</div>
+                <h2 class="page-title" id="heading">Trang chủ</h2>
+              </div>
+              <div class="col-auto ms-auto d-flex align-items-center gap-3">
+                <span id="clock" class="text-secondary d-none d-md-inline"></span>
+                <span id="connection" class="status status-orange"><span class="status-dot status-dot-animated"></span><span id="connection-text">—</span></span>
+              </div>
             </div>
           </div>
-          <div class="actions round">
-            <button data-go="charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 7-9"/></svg><span>Biểu đồ</span></button
-            ><button data-go="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Lịch sử</span></button
-            ><button data-go="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Cảnh báo</span></button>
+        </div>
+
+        <div class="page-body">
+          <div class="container-xl">
+            <!-- ----- Trang chủ ----- -->
+            <section data-panel="home" class="row row-deck row-cards">
+              <!-- Hàng chỉ số -->
+              <div class="col-6 col-xl-3">
+                <div class="card metric metric-temp"><div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="subheader">Nhiệt độ</div>
+                    <div class="ms-auto small text-secondary" id="stamp">—</div>
+                  </div>
+                  <div class="metric-value" id="temp">—</div>
+                  <div class="text-secondary small">Cảm biến DHT22 · realtime</div>
+                </div></div>
+              </div>
+              <div class="col-6 col-xl-3">
+                <div class="card metric metric-hum"><div class="card-body">
+                  <div class="subheader">Độ ẩm</div>
+                  <div class="metric-value" id="humidity">—</div>
+                  <div class="text-secondary small">Cảm biến DHT22 · realtime</div>
+                </div></div>
+              </div>
+              <div class="col-6 col-xl-3">
+                <div class="card metric metric-motion"><div class="card-body">
+                  <div class="subheader">Chuyển động</div>
+                  <div class="metric-value" id="motion">—</div>
+                  <div class="text-secondary small">Cảm biến PIR HC-SR501</div>
+                </div></div>
+              </div>
+              <div class="col-6 col-xl-3">
+                <div class="card metric metric-light"><div class="card-body">
+                  <div class="subheader">Đèn đang sáng</div>
+                  <div class="metric-value" id="lights">—</div>
+                  <div class="text-secondary small">LED xanh GPIO25 · LED đỏ GPIO26</div>
+                </div></div>
+              </div>
+
+              <!-- 3D + sức khỏe hệ thống -->
+              <div class="col-lg-8">
+                <div class="card store3d-card">
+                  <div class="card-header"><h3 class="card-title">Mô hình cửa hàng 3D</h3>
+                    <div class="card-actions"><span class="badge bg-blue-lt">Tương tác</span></div></div>
+                  <div class="card-body p-2"><canvas id="store3d" aria-label="Mô hình 3D cửa hàng: đèn xanh, đèn đỏ, cảm biến chuyển động, nhiệt kế và màn hình nhiệt độ, độ ẩm"></canvas></div>
+                  <div class="card-footer text-secondary small" id="store3d-hint">Đang tải mô hình…</div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="row row-cards">
+                  <div class="col-12">
+                    <div class="card" id="health-card">
+                      <div class="card-header"><h3 class="card-title">Sức khỏe hệ thống</h3>
+                        <div class="card-actions"><span id="health-count" class="badge">—</span></div></div>
+                      <ol class="list-group list-group-flush pipeline" id="health" aria-label="Đường đi dữ liệu ESP32 đến MongoDB"></ol>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="card leds">
+                      <div class="card-header"><h3 class="card-title">Điều khiển đèn</h3></div>
+                      <div class="card-body">
+                        <fieldset id="controls" disabled>
+                          <legend class="visually-hidden">Điều khiển đèn</legend>
+                          <div class="btn-group w-100 mb-3" role="group" aria-label="Chế độ đèn">
+                            <button type="button" class="btn" data-mode="auto">Tự động</button>
+                            <button type="button" class="btn" data-mode="manual">Bằng tay</button>
+                          </div>
+                          <div class="light">
+                            <span class="lamp green" id="lamp-ledGreen"></span>
+                            <div><div class="fw-medium">Đèn xanh</div><div class="small text-secondary" id="text-ledGreen">—</div></div>
+                            <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Bật tắt đèn xanh" data-led="ledGreen"><span></span></button>
+                          </div>
+                          <div class="light">
+                            <span class="lamp red" id="lamp-ledRed"></span>
+                            <div><div class="fw-medium">Đèn đỏ</div><div class="small text-secondary" id="text-ledRed">—</div></div>
+                            <button type="button" class="switch red" role="switch" aria-checked="false" aria-label="Bật tắt đèn đỏ" data-led="ledRed"><span></span></button>
+                          </div>
+                          <p id="state" class="small text-secondary mt-3 mb-0"></p>
+                        </fieldset>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Diễn biến realtime -->
+              <div class="col-lg-8">
+                <div class="card trend">
+                  <div class="card-header"><h3 class="card-title">Diễn biến realtime</h3>
+                    <div class="card-actions"><span class="badge" id="trend-live">Trực tiếp</span></div></div>
+                  <div class="card-body">
+                    <div class="row g-4">
+                      <div class="col-md-6"><div class="trend-head"><span class="subheader">Nhiệt độ</span><span class="h2 m-0" id="trend-temp">—</span></div>
+                        <svg id="trend-temperature" class="spark" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="Biểu đồ nhiệt độ gần đây"></svg></div>
+                      <div class="col-md-6"><div class="trend-head"><span class="subheader">Độ ẩm</span><span class="h2 m-0" id="trend-hum">—</span></div>
+                        <svg id="trend-humidity" class="spark" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="Biểu đồ độ ẩm gần đây"></svg></div>
+                    </div>
+                  </div>
+                  <div class="card-footer text-secondary small" id="trend-note">60 mẫu gần nhất, cập nhật mỗi khi ESP32 gửi số đo.</div>
+                </div>
+              </div>
+              <!-- 24 giờ qua -->
+              <div class="col-lg-4">
+                <div class="card day">
+                  <div class="card-header"><h3 class="card-title">24 giờ qua</h3><div class="card-actions small text-secondary">MongoDB</div></div>
+                  <div class="card-body">
+                    <div class="datagrid">
+                      <div class="datagrid-item"><div class="datagrid-title">Bản ghi</div><div class="datagrid-content h3 m-0" id="day-total">—</div></div>
+                      <div class="datagrid-item"><div class="datagrid-title">Nhiệt độ thấp–cao</div><div class="datagrid-content h3 m-0" id="day-temp">—</div></div>
+                      <div class="datagrid-item"><div class="datagrid-title">Lượt chuyển động</div><div class="datagrid-content h3 m-0" id="day-motion">—</div></div>
+                      <div class="datagrid-item"><div class="datagrid-title">Cảnh báo</div><div class="datagrid-content h3 m-0" id="day-alerts">—</div></div>
+                    </div>
+                  </div>
+                  <div class="card-footer text-secondary small" id="day-note"></div>
+                </div>
+              </div>
+
+              <!-- Cảnh báo gần đây -->
+              <div class="col-12">
+                <div class="card recent">
+                  <div class="card-header"><h3 class="card-title">Cảnh báo gần đây</h3>
+                    <div class="card-actions"><a href="#" class="btn btn-sm" data-go="alerts">Xem tất cả</a></div></div>
+                  <div class="list-group list-group-flush" id="recent-alerts"><div class="list-group-item text-secondary">Đang tải…</div></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ----- Lịch sử ----- -->
+            <section data-panel="history" hidden>
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Nhật ký cảm biến</h3></div>
+                <div class="list-group list-group-flush" id="history"></div>
+                <div class="card-footer d-flex align-items-center gap-2">
+                  <button id="prev" class="btn">Trước</button><span id="page" class="text-secondary mx-auto"></span><button id="next" class="btn">Sau</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ----- Biểu đồ ----- -->
+            <section data-panel="charts" hidden>
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Diễn biến môi trường</h3><div class="card-actions small text-secondary">60 bản ghi gần nhất</div></div>
+                <div class="card-body" id="charts"></div>
+              </div>
+            </section>
+
+            <!-- ----- Cảnh báo ----- -->
+            <section data-panel="alerts" hidden>
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Cảnh báo gần đây</h3></div>
+                <div class="list-group list-group-flush" id="alerts"></div>
+              </div>
+            </section>
+
+            <!-- ----- Cài đặt ----- -->
+            <section data-panel="settings" hidden>
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Tài khoản & kết nối</h3></div>
+                <div class="card-body">
+                  <div class="datagrid mb-4">
+                    <div class="datagrid-item"><div class="datagrid-title">Tài khoản</div><div class="datagrid-content" id="account"></div></div>
+                    <div class="datagrid-item"><div class="datagrid-title">Máy chủ</div><div class="datagrid-content" id="server"></div></div>
+                  </div>
+                  <button id="logout" class="btn btn-outline-danger">Đăng xuất</button>
+                </div>
+              </div>
+            </section>
           </div>
-          <article class="card store3d-card">
-            <h2>Cửa hàng 3D</h2>
-            <canvas id="store3d" aria-label="Mô hình 3D cửa hàng: đèn xanh, đèn đỏ, cảm biến chuyển động và nhiệt kế"></canvas>
-            <p id="store3d-hint" class="note">Đang tải mô hình…</p>
-          </article>
-          <article class="card">
-            <h2>Đèn báo tại cửa hàng</h2>
-            <fieldset id="controls" disabled>
-              <legend class="sr-only">Điều khiển đèn</legend>
-              <div class="segmented" role="group" aria-label="Chế độ đèn">
-                <button type="button" data-mode="auto">Tự động</button
-                ><button type="button" data-mode="manual">Bằng tay</button>
-              </div>
-              <p id="state" class="note"></p>
-              <div class="light">
-                <span class="lamp green" id="lamp-ledGreen"></span>
-                <div><b>Đèn xanh</b><small id="text-ledGreen">—</small></div>
-                <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Bật tắt đèn xanh" data-led="ledGreen"><span></span></button>
-              </div>
-              <div class="light">
-                <span class="lamp red" id="lamp-ledRed"></span>
-                <div><b>Đèn đỏ</b><small id="text-ledRed">—</small></div>
-                <button type="button" class="switch red" role="switch" aria-checked="false" aria-label="Bật tắt đèn đỏ" data-led="ledRed"><span></span></button>
-              </div>
-            </fieldset>
-          </article>
-        </section>
-        <section data-panel="history" hidden class="card">
-          <h2>Nhật ký cảm biến</h2>
-          <div id="history"></div>
-          <div class="actions">
-            <button id="prev">Trước</button><span id="page"></span
-            ><button id="next">Sau</button>
-          </div>
-        </section>
-        <section data-panel="charts" hidden class="card">
-          <h2>Diễn biến môi trường</h2>
-          <p>60 bản ghi gần nhất, từ cũ đến mới.</p>
-          <div id="charts"></div>
-        </section>
-        <section data-panel="alerts" hidden class="card">
-          <h2>Cảnh báo gần đây</h2>
-          <div id="alerts"></div>
-        </section>
-        <section data-panel="settings" hidden class="card">
-          <h2>Tài khoản</h2>
-          <p id="account"></p>
-          <h2>Kết nối</h2>
-          <p id="server"></p>
-          <button id="logout" class="primary">Đăng xuất</button>
-        </section>
-        <nav aria-label="Điều hướng chính">
-          <button data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5h-5v5H4z"/></svg><span>Trang chủ</span></button
-          ><button data-go="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Lịch sử</span></button
-          ><button data-go="charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 7-9"/></svg><span>Biểu đồ</span></button
-          ><button data-go="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Cảnh báo</span></button
-          ><button data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Cài đặt</span></button>
-        </nav>
-      </section>
-      <p id="notice" role="status" aria-live="polite"></p>
-    </main>
+        </div>
+      </div>
+    </div>
+    <div id="notice" role="status" aria-live="polite"></div>
   </body>
 </html>

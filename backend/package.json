@@ -12,6 +12,7 @@
     "dev:esp32": "node scripts/simulateEsp32.js"
   },
   "dependencies": {
+    "@tabler/core": "^1.8.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "expo-server-sdk": "^3.15.0",

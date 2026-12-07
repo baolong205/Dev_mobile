@@ -1,6 +1,7 @@
 import { API_URL, CONFIG_ERROR } from '../constants/config.js';
 import { rangeQuery } from '../utils/timeRange.js';
 import { authHeaders, session } from './session.js';
+import { t } from '../i18n.js';
 async function request(path, method = 'GET', data, signal) {
   if (CONFIG_ERROR) throw new Error(CONFIG_ERROR);
   const controller = new AbortController();
@@ -12,10 +13,10 @@ async function request(path, method = 'GET', data, signal) {
       headers: authHeaders({ 'Content-Type': 'application/json' }), ...(data !== undefined ? { body: JSON.stringify(data) } : {}) });
     const body = await response.json();
     if (response.status === 401) session.expire();
-    if (!response.ok || body.success !== true) throw new Error(body.error?.message || `Lỗi dịch vụ cảnh báo (${response.status}).`);
+    if (!response.ok || body.success !== true) throw new Error(body.error?.message || t('Lỗi dịch vụ cảnh báo ({0}).', response.status));
     return body;
   } catch (error) {
-    if (error.name === 'AbortError') throw new Error('Yêu cầu đã hủy hoặc quá thời gian chờ.');
+    if (error.name === 'AbortError') throw new Error(t('Yêu cầu đã hủy hoặc quá thời gian chờ.'));
     throw error;
   } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
 }
