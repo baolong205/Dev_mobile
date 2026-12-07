@@ -36,3 +36,28 @@ export function verdict(state) {
   if (env.tone === 'green') return { tone: 'green', title: 'Cửa hàng ổn định', detail: 'Nhiệt độ và độ ẩm trong ngưỡng, thiết bị đang gửi dữ liệu.' };
   return { tone: 'amber', title: env.label, detail: 'Dữ liệu vẫn được ghi, nhưng cảnh báo ngưỡng có thể chưa hoạt động.' };
 }
+
+/**
+ * Chuỗi đường đi của dữ liệu: ESP32 → MQTT → Backend → MongoDB.
+ * tone: green = chạy, amber = có vấn đề, red = hỏng, gray = chưa biết (chưa có trạng thái từ máy chủ).
+ */
+export function systemHealth(state) {
+  const sys = state.system;
+  const esp32 = !state.reading ? { tone: 'gray', status: 'Chưa có số đo' }
+    : state.stale ? { tone: 'amber', status: 'Mất tín hiệu' } : { tone: 'green', status: 'Đang gửi' };
+  const mqtt = !sys ? { tone: 'gray', status: 'Chưa rõ' }
+    : !sys.mqtt?.connected ? { tone: 'red', status: 'Mất kết nối' }
+    : !sys.mqtt?.subscribed ? { tone: 'amber', status: 'Chưa đăng ký' } : { tone: 'green', status: 'Đã kết nối' };
+  const backend = state.connection === 'connected' ? { tone: 'green', status: 'Realtime' }
+    : state.backendReachable ? { tone: 'amber', status: 'Chỉ REST' } : { tone: 'red', status: 'Không phản hồi' };
+  const mongodb = !sys ? { tone: 'gray', status: 'Chưa rõ' }
+    : sys.mongodb?.connected ? { tone: 'green', status: 'Đang lưu' } : { tone: 'red', status: 'Mất kết nối' };
+  const nodes = [
+    { key: 'esp32', label: 'ESP32', icon: 'hardware-chip-outline', ...esp32 },
+    { key: 'mqtt', label: 'MQTT', icon: 'git-network-outline', ...mqtt },
+    { key: 'backend', label: 'Backend', icon: 'server-outline', ...backend },
+    { key: 'mongodb', label: 'MongoDB', icon: 'albums-outline', ...mongodb },
+  ];
+  const okCount = nodes.filter(node => node.tone === 'green').length;
+  return { nodes, okCount, allOk: okCount === nodes.length };
+}

@@ -6,7 +6,7 @@ import { Badge, Button, Card, FilterChip, Message, PageHeader, styles } from '..
 import PeriodSelector from '../components/PeriodSelector';
 import { timeRange } from '../utils/timeRange';
 import { colors as c } from '../constants/theme';
-export default function HistoryScreen() {
+export default function HistoryScreen({ embedded = false }) {
   const [period, setPeriod] = useState('day'), [kind, setKind] = useState('sensors');
   const range = useRef(timeRange());
   const [rows, setRows] = useState([]); const [page, setPage] = useState(0);
@@ -31,7 +31,7 @@ export default function HistoryScreen() {
   useEffect(() => { mounted.current = true; void load(1); return () => { mounted.current = false; active.current?.abort(); }; }, [load]);
   return <FlatList style={styles.page} contentContainerStyle={styles.content} data={rows} keyExtractor={item => item._id}
     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1)} tintColor={c.primary} />}
-    ListHeaderComponent={<View style={{ gap: 16 }}><PageHeader title="Lịch sử cảm biến" icon="time-outline" subtitle={`${total} ${kind === 'motion' ? 'lượt chuyển động' : 'bản ghi'} trong khoảng đã chọn`} />
+    ListHeaderComponent={<View style={{ gap: 16 }}>{embedded ? <Text style={styles.photoBody}>{`${total} ${kind === 'motion' ? 'lượt chuyển động' : 'bản ghi'} trong khoảng đã chọn`}</Text> : <PageHeader title="Lịch sử cảm biến" icon="time-outline" subtitle={`${total} ${kind === 'motion' ? 'lượt chuyển động' : 'bản ghi'} trong khoảng đã chọn`} />}
       <PeriodSelector value={period} onChange={setPeriod} />
       <View style={styles.wrap}><FilterChip title="Tất cả số đo" selected={kind === 'sensors'} onPress={() => setKind('sensors')} /><FilterChip title="Lượt chuyển động PIR" selected={kind === 'motion'} onPress={() => setKind('motion')} /></View>
       <Text style={styles.photoBody}>20 bản ghi mỗi trang · Kéo xuống để làm mới. Lượt PIR chỉ tính false → true cùng phiên, không tính trạng thái true ban đầu hoặc sau gián đoạn.</Text>

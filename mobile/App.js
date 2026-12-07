@@ -5,9 +5,10 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { SmartStoreProvider } from './src/hooks/SmartStoreContext';
 import DashboardScreen from './src/screens/DashboardScreen';
-import HistoryScreen from './src/screens/HistoryScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
-import ChartsScreen from './src/screens/ChartsScreen';
+import StatsScreen from './src/screens/StatsScreen';
+import StoreScreen from './src/screens/StoreScreen';
+import SensorDetailScreen from './src/screens/SensorDetailScreen';
 import BottomTabBar from './src/components/BottomTabBar';
 import AlertScreen from './src/screens/AlertScreen';
 import AlertNotice from './src/components/AlertNotice';
@@ -23,7 +24,9 @@ import { BeVietnamPro_400Regular } from '@expo-google-fonts/be-vietnam-pro/400Re
 import { BeVietnamPro_500Medium } from '@expo-google-fonts/be-vietnam-pro/500Medium';
 import { BeVietnamPro_600SemiBold } from '@expo-google-fonts/be-vietnam-pro/600SemiBold';
 import { BeVietnamPro_700Bold } from '@expo-google-fonts/be-vietnam-pro/700Bold';
-const SCREENS = ['Dashboard', 'History', 'Charts', 'Alerts', 'Settings'];
+const SCREENS = ['Dashboard', 'Store', 'Stats', 'Alerts', 'Settings'];
+// Tên màn cũ trong thông báo đẩy của backend → màn mới (Lịch sử + Biểu đồ đã gộp vào Thống kê).
+const LEGACY = { History: ['Stats', { view: 'history' }], Charts: ['Stats', { view: 'charts' }] };
 const Tabs = createBottomTabNavigator();
 const navigationRef = createNavigationContainerRef();
 export default function App() {
@@ -42,18 +45,20 @@ function AuthGate() {
 function MainApp() {
   // Chạm thông báo hệ thống => mở đúng màn hình (data.screen do backend gửi).
   useEffect(() => onNotificationOpened(data => {
-    const screen = SCREENS.includes(data?.screen) ? data.screen : 'Alerts';
-    const go = () => (navigationRef.isReady() ? navigationRef.navigate(screen) : setTimeout(go, 200));
+    const [screen, params] = LEGACY[data?.screen] || [SCREENS.includes(data?.screen) ? data.screen : 'Alerts'];
+    const go = () => (navigationRef.isReady() ? navigationRef.navigate(screen, params) : setTimeout(go, 200));
     go();
   }), []);
   return <SmartStoreProvider>
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
-      <NavigationContainer ref={navigationRef} theme={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: c.primary, background: 'transparent', card: c.card, text: c.text, border: c.border } }}><Tabs.Navigator tabBar={props => <BottomTabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}>
+      <NavigationContainer ref={navigationRef} theme={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: c.primary, background: 'transparent', card: c.card, text: c.text, border: c.border } }}><Tabs.Navigator backBehavior="history" tabBar={props => <BottomTabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}>
+        {/* 4 tab hiện trên thanh dưới; Cài đặt (mở từ avatar) và Chi tiết cảm biến là màn ẩn. */}
         <Tabs.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'Trang chủ' }} />
-        <Tabs.Screen name="History" component={HistoryScreen} options={{ title: 'Lịch sử' }} />
-        <Tabs.Screen name="Charts" component={ChartsScreen} options={{ title: 'Biểu đồ' }} />
+        <Tabs.Screen name="Store" component={StoreScreen} options={{ title: 'Cửa hàng' }} />
+        <Tabs.Screen name="Stats" component={StatsScreen} options={{ title: 'Thống kê' }} />
         <Tabs.Screen name="Alerts" component={AlertScreen} options={{ title: 'Cảnh báo' }} />
         <Tabs.Screen name="Settings" component={SettingsScreen} options={{ title: 'Cài đặt' }} />
+        <Tabs.Screen name="SensorDetail" component={SensorDetailScreen} options={{ title: 'Chi tiết' }} />
       </Tabs.Navigator></NavigationContainer>
       <AlertNotice onOpen={notice => {
         if (!navigationRef.isReady()) return false;

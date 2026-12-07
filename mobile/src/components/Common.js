@@ -25,7 +25,7 @@ export function Badge({ label, tone = 'blue' }) {
 /** Nút viên thuốc: chính = đen, phụ = trắng viền mảnh, nguy hiểm = chữ đỏ. */
 export function Button({ title, onPress, disabled = false, variant = 'primary', icon }) {
   const palette = {
-    primary: { bg: c.text, ink: '#FFFFFF', border: c.text },
+    primary: { bg: c.coral, ink: '#FFFFFF', border: c.coral },
     secondary: { bg: c.card, ink: c.text, border: c.border },
     danger: { bg: c.card, ink: c.red, border: '#F6D3D4' },
   }[variant] || {};
@@ -41,7 +41,7 @@ export function Button({ title, onPress, disabled = false, variant = 'primary', 
 export function RoundAction({ icon, label, onPress, disabled = false, active = false }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, selected: active }}
     disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.round, { opacity: disabled ? 0.4 : pressed ? 0.7 : 1 }]}>
-    <View style={[styles.roundIcon, active && { backgroundColor: c.text, borderColor: c.text }]}>
+    <View style={[styles.roundIcon, active && { backgroundColor: c.coral, borderColor: c.coral }]}>
       <Ionicons name={icon} size={20} color={active ? '#FFFFFF' : c.text} />
     </View>
     <Text numberOfLines={2} style={styles.roundLabel}>{label}</Text>
@@ -66,7 +66,7 @@ export function PageHeader(props) { return <SmartStoreHeader {...props} />; }
 /** Lựa chọn dạng viên thuốc; đang chọn = nền đen chữ trắng. */
 export function FilterChip({ title, selected, onPress }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress}
-    style={({ pressed }) => [styles.chip, selected && { backgroundColor: c.text, borderColor: c.text }, { opacity: pressed ? 0.7 : 1 }]}>
+    style={({ pressed }) => [styles.chip, selected && { backgroundColor: c.coral, borderColor: c.coral }, { opacity: pressed ? 0.7 : 1 }]}>
     <Text style={[styles.chipText, { color: selected ? '#FFFFFF' : c.text }]}>{title}</Text>
   </Pressable>;
 }
@@ -89,7 +89,7 @@ export const styles = StyleSheet.create({
   // Trong suốt để lộ nền chung (AppBackground) phía sau.
   page: { flex: 1, backgroundColor: 'transparent' }, content: { padding: spacing.md, paddingBottom: 32, gap: spacing.md },
   card: { backgroundColor: c.card, padding: spacing.lg, borderRadius: radius.lg, gap: spacing.sm, ...shadow },
-  heading: { fontSize: typography.heading, fontFamily: f.medium, color: c.text, letterSpacing: -0.2 },
+  heading: { fontSize: typography.heading, fontFamily: f.semibold, color: c.text, letterSpacing: -0.2 },
   title: { fontSize: typography.title, fontFamily: f.regular, color: c.text, letterSpacing: -0.6 },
   body: { color: c.muted, fontSize: 14, lineHeight: 21, fontFamily: f.regular },
   value: { color: c.text, fontSize: 14, lineHeight: 21, fontFamily: f.medium },
@@ -100,13 +100,13 @@ export const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   buttonText: { fontSize: 15, fontFamily: f.medium, flexShrink: 1, textAlign: 'center' },
   round: { flex: 1, alignItems: 'center', gap: 8, minWidth: 0 },
-  roundIcon: { width: 54, height: 54, borderRadius: 27, backgroundColor: c.card, borderWidth: 1, borderColor: c.border,
+  roundIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: '#FFFFFF',
     alignItems: 'center', justifyContent: 'center', ...shadow },
   roundLabel: { fontSize: 12, lineHeight: 16, fontFamily: f.semibold, textAlign: 'center', ...onPhoto },
   track: { width: 46, height: 26, borderRadius: 13, padding: 3, justifyContent: 'center' },
   knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF',
     shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
-  chip: { minHeight: 38, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: c.card, borderWidth: 1, borderColor: c.border },
+  chip: { minHeight: 38, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.sm, backgroundColor: c.card, borderWidth: 1, borderColor: c.border },
   chipText: { fontSize: 13, fontFamily: f.medium },
   infoRow: { flexDirection: 'row', gap: 16, paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.hairline },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

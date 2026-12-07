@@ -10,7 +10,7 @@ import PeriodReport from '../components/PeriodReport';
 import { chartRows, fieldSummary } from '../utils/chartData';
 import { formatNumber, formatTime } from '../utils/formatSensor';
 import { colors as c } from '../constants/theme';
-export default function ChartsScreen() {
+export default function ChartsScreen({ embedded = false }) {
   const { reading, stale, connection } = useSmartStore();
   const focused = useIsFocused();
   const [rows, setRows] = useState([]), [stats, setStats] = useState(null), [limit, setLimit] = useState(60);
@@ -43,7 +43,7 @@ export default function ChartsScreen() {
   const temperature = useMemo(() => fieldSummary(rows, 'temperature'), [rows]);
   const humidity = useMemo(() => fieldSummary(rows, 'humidity'), [rows]);
   return <ScrollView style={styles.page} contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={busy} onRefresh={() => setReload(value => value + 1)} />}>
-    <PageHeader title="Biểu đồ cảm biến" icon="bar-chart-outline" subtitle="Nhiệt độ và độ ẩm từ lịch sử thực tế, nối tiếp với số đo realtime." />
+    {embedded ? null : <PageHeader title="Biểu đồ cảm biến" icon="bar-chart-outline" subtitle="Nhiệt độ và độ ẩm từ lịch sử thực tế, nối tiếp với số đo realtime." />}
     <PeriodReport focused={focused} revision={reload} />
     <Text style={styles.photoHeading}>Chi tiết mẫu gần nhất · Realtime</Text>
     <View style={styles.wrap}>{[20, 60, 100].map(count => <FilterChip key={count} title={`${count} bản ghi`} selected={limit === count} onPress={() => setLimit(count)} />)}</View>

@@ -6,7 +6,7 @@ function resetTabs() {
   for(const id of ['history','charts','alerts','account','avatar','heading','page']) el(id).replaceChildren();
 }
 function row(target,title,detail) {
-  const div=document.createElement('div'), small=document.createElement('small'); div.className='row'; div.textContent=title; small.textContent=detail; div.append(small); target.append(div);
+  const div=document.createElement('div'), small=document.createElement('small'); div.className='list-group-item'; div.textContent=title; small.textContent=detail; div.append(small); target.append(div);
 }
 const measure=(v,u)=>Number.isFinite(v)?`${v} ${u}`:'—';
 function plot(target,records,key,label,unit,color) {
@@ -26,8 +26,9 @@ async function openTab(tab) {
   const ticket=++revision;
   document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=p.dataset.panel!==tab;});
   document.querySelectorAll('nav [data-go]').forEach(b=>{if(b.dataset.go===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-  const name=session.user.username;el('heading').textContent=tab==='home'?`Xin chào, ${name}`:labels[tab];el('avatar').textContent=name.slice(0,1).toUpperCase();window.scrollTo(0,0);
-  if(tab==='home')return;
+  const name=session.user.username;el('heading').textContent=tab==='home'?`Xin chào, ${name}`:labels[tab];el('avatar').textContent=name.slice(0,1).toUpperCase();el('side-user').textContent=name;el('side-role').textContent=admin?'Quản trị viên':'Chỉ xem';document.querySelectorAll('.avatar-letter').forEach(a=>{a.textContent=name.slice(0,1).toUpperCase();});
+  document.getElementById('sidebar-menu')?.classList.remove('show');window.scrollTo(0,0);
+  if(tab==='home'){window.dispatchEvent(new Event('smartstore:home'));return;}
   if(tab==='settings'){el('account').textContent=`${name} · ${admin?'Quản trị viên':'Chỉ xem'}`;el('server').textContent=location.origin;return;}
   const target=el(tab);target.textContent='Đang tải…';el('prev').disabled=el('next').disabled=true;el('page').textContent='';
   try {
@@ -41,5 +42,5 @@ async function openTab(tab) {
     if(tab==='alerts')records.forEach(a=>row(target,a.message,`${a.status==='ACTIVE'?'Đang hoạt động':'Đã kết thúc'} · ${new Date(a.startedAt).toLocaleString('vi-VN')}`));
   }catch{if(ticket===revision)target.textContent='Không tải được dữ liệu. Chạm lại tab để thử lại.';}
 }
-document.querySelectorAll('[data-go]').forEach(b=>{b.onclick=()=>{if(b.dataset.go==='history')page=1;openTab(b.dataset.go);};});
+document.querySelectorAll('[data-go]').forEach(b=>{b.onclick=e=>{e.preventDefault();if(b.dataset.go==='history')page=1;openTab(b.dataset.go);};});
 el('prev').onclick=()=>{page--;openTab('history');};el('next').onclick=()=>{page++;openTab('history');};

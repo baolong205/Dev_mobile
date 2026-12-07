@@ -34,6 +34,8 @@ function createApp(mqttStatus = () => ({ connected: false, subscribed: false }),
   app.use(express.static(require('node:path').join(__dirname, 'web'), webHeaders));
   // Three.js cho mô hình cửa hàng 3D trên web (CSP không cho tải script từ CDN).
   app.use('/vendor', express.static(require('node:path').dirname(require.resolve('three')), webHeaders));
+  // Tabler UI kit (MIT) cho giao diện web dashboard, phục vụ cục bộ để chạy được trong LAN không cần Internet.
+  app.use('/vendor/tabler', express.static(require('node:path').join(require('node:path').dirname(require.resolve('@tabler/core/package.json')), 'dist'), webHeaders));
   app.set('trust proxy', options.trustProxy ?? false);
   app.use(cors(corsOptions));
   app.use(express.json({ limit: '16kb' }));
