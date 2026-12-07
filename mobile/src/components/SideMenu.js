@@ -22,6 +22,13 @@ const GROUPS = [
     ['Lịch sử', 'Stats', { view: 'history' }],
     ['Cảnh báo', 'Alerts'],
   ] },
+  { title: 'KHO', items: [
+    ['Sản phẩm', 'Inventory', { view: 'products', filter: 'all' }],
+    ['Nhập/Xuất', 'Inventory', { view: 'movements' }],
+    ['Sắp hết hàng', 'Inventory', { view: 'products', filter: 'low' }],
+    ['Hạn sử dụng', 'Inventory', { view: 'products', filter: 'expiring' }],
+    ['Bảo quản', 'Inventory', { view: 'products', filter: 'risk' }],
+  ] },
   { title: 'TÀI KHOẢN', items: [
     ['Cài đặt', 'Settings', { section: 'system' }],
     ['Cài đặt cảnh báo', 'Settings', { section: 'alerts' }],

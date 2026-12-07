@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Icon from '../components/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import SensorQualityBadge from '../components/SensorQualityBadge';
 import LedControls from '../components/LedControls';
 import StoreWatch from '../components/StoreWatch';
 import { SENSORS, sensorCard } from '../utils/homeData';
+import { mediaUri } from '../components/ProductImage';
 import { formatNumber } from '../utils/formatSensor';
 import { colors as c, fonts as f, themed } from '../constants/theme';
 import { t, tr } from '../i18n.js';
@@ -58,12 +59,18 @@ export default function SensorDetailScreen({ route, navigation }) {
   const card = sensorCard(kind, state);
   const [soft, strong] = card.palette;
   const cta = CTA[kind];
+  const [photoFailed, setPhotoFailed] = useState({}); // ảnh nền chưa tải về / lỗi → giữ nền màu + biểu tượng
   const back = () => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Dashboard'));
 
   return <View style={{ flex: 1, backgroundColor: c.background }}>
     <ScrollView contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}>
       <LinearGradient colors={[soft, strong]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
-        <Icon name={card.icon} size={190} color="#FFFFFF" style={s.heroArt} />
+        {photoFailed[kind] ? <Icon name={card.icon} size={190} color="#FFFFFF" style={s.heroArt} /> : <>
+          <Image source={{ uri: mediaUri(`sensors/${kind}.jpg`) }} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors
+            onError={() => setPhotoFailed(previous => ({ ...previous, [kind]: true }))} />
+          {/* Phủ màu của cảm biến ở trên, tối dần xuống dưới để số đo luôn đọc rõ. */}
+          <LinearGradient colors={[`${strong}55`, `${strong}22`, '#000000B3']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+        </>}
         <Pressable accessibilityRole="button" accessibilityLabel={t('Quay lại')} onPress={back} hitSlop={8} style={({ pressed }) => [s.back, { opacity: pressed ? 0.7 : 1 }]}>
           <Icon name="chevron-back" size={20} color={c.text} />
         </Pressable>

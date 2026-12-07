@@ -5,7 +5,7 @@ import Icon from './Icon';
 import { colors as c, fonts as f, themed } from '../constants/theme';
 
 // Chỉ các màn có biểu tượng ở đây mới hiện trên thanh tab; Cài đặt và Chi tiết cảm biến là màn ẩn.
-const icons = { Dashboard: 'home', Store: 'cube', Stats: 'stats-chart', Alerts: 'notifications' };
+const icons = { Dashboard: 'home', Store: 'cube', Stats: 'stats-chart', Inventory: 'package', Alerts: 'notifications' };
 const FULL_SCREEN = ['SensorDetail'];
 /** Thanh tab trắng tối giản: tab đang mở dùng biểu tượng đặc màu đen. */
 export default function BottomTabBar({ state, descriptors, navigation }) {

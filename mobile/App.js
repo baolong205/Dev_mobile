@@ -11,6 +11,9 @@ import StoreScreen from './src/screens/StoreScreen';
 import SensorDetailScreen from './src/screens/SensorDetailScreen';
 import BottomTabBar from './src/components/BottomTabBar';
 import AlertScreen from './src/screens/AlertScreen';
+import InventoryScreen from './src/screens/InventoryScreen';
+import ProductScreen from './src/screens/ProductScreen';
+import ProductFormScreen from './src/screens/ProductFormScreen';
 import AlertNotice from './src/components/AlertNotice';
 import { colors as c } from './src/constants/theme';
 import { AuthProvider, useAuth } from './src/hooks/AuthContext';
@@ -28,7 +31,7 @@ import { t } from './src/i18n.js';
 import { PreferencesProvider, usePreferences } from './src/hooks/PreferencesContext';
 import TopBar from './src/components/TopBar';
 import SideMenu from './src/components/SideMenu';
-const SCREENS = ['Dashboard', 'Store', 'Stats', 'Alerts', 'Settings'];
+const SCREENS = ['Dashboard', 'Store', 'Stats', 'Inventory', 'Alerts', 'Settings'];
 // Tên màn cũ trong thông báo đẩy của backend → màn mới (Lịch sử + Biểu đồ đã gộp vào Thống kê).
 const LEGACY = { History: ['Stats', { view: 'history' }], Charts: ['Stats', { view: 'charts' }] };
 const Tabs = createBottomTabNavigator();
@@ -64,7 +67,10 @@ function MainApp() {
   const navigate = (screen, params) => { if (navigationRef.isReady()) navigationRef.navigate(screen, params); };
   // Chạm thông báo hệ thống => mở đúng màn hình (data.screen do backend gửi).
   useEffect(() => onNotificationOpened(data => {
-    const [screen, params] = LEGACY[data?.screen] || [SCREENS.includes(data?.screen) ? data.screen : 'Alerts'];
+    // Thông báo kho: mở đúng sản phẩm hoặc đúng bộ lọc (bảo quản, hạn dùng…).
+    const [screen, params] = data?.screen === 'Inventory' && data.productId ? ['Product', { id: String(data.productId) }]
+      : data?.screen === 'Inventory' ? ['Inventory', { filter: data.filter || 'all', view: 'products' }]
+      : LEGACY[data?.screen] || [SCREENS.includes(data?.screen) ? data.screen : 'Alerts'];
     const go = () => (navigationRef.isReady() ? navigationRef.navigate(screen, params) : setTimeout(go, 200));
     go();
   }), []);
@@ -80,9 +86,12 @@ function MainApp() {
         <Tabs.Screen name="Dashboard" component={DashboardScreen} options={{ title: t('Trang chủ') }} />
         <Tabs.Screen name="Store" component={StoreScreen} options={{ title: t('Cửa hàng') }} />
         <Tabs.Screen name="Stats" component={StatsScreen} options={{ title: t('Thống kê') }} />
+        <Tabs.Screen name="Inventory" component={InventoryScreen} options={{ title: t('Kho') }} />
         <Tabs.Screen name="Alerts" component={AlertScreen} options={{ title: t('Cảnh báo') }} />
         <Tabs.Screen name="Settings" component={SettingsScreen} options={{ title: t('Cài đặt') }} />
         <Tabs.Screen name="SensorDetail" component={SensorDetailScreen} options={{ title: t('Chi tiết') }} />
+        <Tabs.Screen name="Product" component={ProductScreen} options={{ title: t('Sản phẩm') }} />
+        <Tabs.Screen name="ProductForm" component={ProductFormScreen} options={{ title: t('Sản phẩm') }} />
       </Tabs.Navigator></NavigationContainer>
       <SideMenu open={menuOpen} onClose={() => setMenuOpen(false)} onNavigate={navigate} current={route} />
       <AlertNotice onOpen={notice => {

@@ -36,6 +36,8 @@ function createApp(mqttStatus = () => ({ connected: false, subscribed: false }),
   app.use('/vendor', express.static(require('node:path').dirname(require.resolve('three')), webHeaders));
   // Tabler UI kit (MIT) cho giao diện web dashboard, phục vụ cục bộ để chạy được trong LAN không cần Internet.
   app.use('/vendor/tabler', express.static(require('node:path').join(require('node:path').dirname(require.resolve('@tabler/core/package.json')), 'dist'), webHeaders));
+  // Ảnh sản phẩm và ảnh nền cảm biến (tải bằng scripts/fetchImages.js), cache 1 ngày.
+  app.use('/media', express.static(require('node:path').join(__dirname, '..', 'media'), { ...webHeaders, maxAge: '1d', fallthrough: false }));
   app.set('trust proxy', options.trustProxy ?? false);
   app.use(cors(corsOptions));
   app.use(express.json({ limit: '16kb' }));
@@ -66,6 +68,7 @@ function createApp(mqttStatus = () => ({ connected: false, subscribed: false }),
 
   app.use('/api/sensors', sensorRoutes);
   if (options.notifier) app.use('/api/notifications', require('./routes/notificationRoutes').createNotificationRoutes(options.notifier));
+  if (options.inventory) app.use('/api/inventory', require('./routes/inventoryRoutes').createInventoryRoutes(options.inventory));
   if (watch) app.use('/api/store-watch', require('./routes/storeWatchRoutes').createStoreWatchRoutes(watch));
   app.use('/api', require('./routes/alertRoutes').createAlertRoutes(alerts));
   app.use((_req, res) => res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Route not found' } }));

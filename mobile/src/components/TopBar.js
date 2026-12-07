@@ -4,11 +4,13 @@ import Icon from './Icon';
 import Logo from './Logo';
 import { useSmartStore } from '../hooks/SmartStoreContext';
 import { recentItems } from '../utils/homeData';
+import { inventoryNotices } from '../utils/inventoryData';
 import { colors as c, fonts as f, shadow, themed } from '../constants/theme';
 import { t } from '../i18n.js';
 
-const TITLES = { Dashboard: 'Trang chủ', Store: 'Cửa hàng 3D', Stats: 'Thống kê', Alerts: 'Cảnh báo', Settings: 'Cài đặt', SensorDetail: 'Chi tiết' };
-const DOT = { motion: 'coral', light: 'accent', info: 'green', alert: 'amber' };
+const TITLES = { Dashboard: 'Trang chủ', Store: 'Cửa hàng 3D', Stats: 'Thống kê', Alerts: 'Cảnh báo', Settings: 'Cài đặt', SensorDetail: 'Chi tiết',
+  Inventory: 'Kho hàng', Product: 'Sản phẩm', ProductForm: 'Sản phẩm' };
+const DOT = { motion: 'coral', light: 'accent', info: 'green', alert: 'amber', inventory: 'amber' };
 
 /** "5 phút", "2 giờ"… tính từ bây giờ. */
 export function ago(at, now = Date.now()) {
@@ -26,8 +28,10 @@ export function ago(at, now = Date.now()) {
 export default function TopBar({ routeName, canGoBack, onBack, onMenu, onNavigate }) {
   const state = useSmartStore();
   const [open, setOpen] = useState(false);
-  const items = useMemo(() => recentItems(state.events, state.alerts.active, 6), [state.events, state.alerts.active]);
-  const unread = state.alerts.active.length > 0;
+  // Việc kho cần làm (bảo quản, sắp hết, hạn dùng) đứng đầu, sau đó là cảnh báo và hoạt động gần đây.
+  const items = useMemo(() => [...inventoryNotices(state.inventory?.summary), ...recentItems(state.events, state.alerts.active, 6)].slice(0, 8),
+    [state.inventory?.summary, state.events, state.alerts.active]);
+  const unread = state.alerts.active.length > 0 || items.some(item => item.kind === 'inventory');
   const go = (screen, params) => { setOpen(false); onNavigate(screen, params); };
 
   return <View style={s.bar}>
@@ -48,14 +52,14 @@ export default function TopBar({ routeName, canGoBack, onBack, onMenu, onNavigat
         <Pressable style={s.panel} onPress={() => {}}>
           <Text style={s.panelTitle}>{t('Thông báo')}</Text>
           <ScrollView style={{ maxHeight: 420 }}>
-            {items.length ? items.map(item => <Pressable key={item.id} onPress={() => go(item.kind === 'alert' ? 'Alerts' : 'Dashboard')}
+            {items.length ? items.map(item => <Pressable key={item.id} onPress={() => (item.kind === 'inventory' ? go('Inventory', { filter: item.filter, view: 'products' }) : go(item.kind === 'alert' ? 'Alerts' : 'Dashboard'))}
               style={({ pressed }) => [s.row, { opacity: pressed ? 0.7 : 1 }]}>
               <View style={[s.dot, { backgroundColor: item.tone === 'red' ? c.red : c[DOT[item.kind]] || c.green }]} />
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={1} style={s.rowTitle}>{item.kind === 'alert' ? t('Cảnh báo') : item.kind === 'motion' ? t('Chuyển động') : item.kind === 'light' ? t('Đèn báo') : t('Hoạt động')}</Text>
+                <Text numberOfLines={1} style={s.rowTitle}>{item.kind === 'inventory' ? item.heading : item.kind === 'alert' ? t('Cảnh báo') : item.kind === 'motion' ? t('Chuyển động') : item.kind === 'light' ? t('Đèn báo') : t('Hoạt động')}</Text>
                 <Text numberOfLines={2} style={s.rowBody}>{item.title}</Text>
               </View>
-              <Text style={s.rowTime}>{ago(item.at)}</Text>
+              {item.at ? <Text style={s.rowTime}>{ago(item.at)}</Text> : null}
             </Pressable>) : <Text style={[s.rowBody, { padding: 18 }]}>{t('Chưa có thông báo nào.')}</Text>}
           </ScrollView>
           <Pressable onPress={() => go('Alerts')} style={({ pressed }) => [s.footer, { opacity: pressed ? 0.7 : 1 }]} accessibilityRole="button">

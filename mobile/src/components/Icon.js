@@ -23,6 +23,12 @@ import Lightbulb from 'lucide-react-native/icons/lightbulb';
 import LogIn from 'lucide-react-native/icons/log-in';
 import LogOut from 'lucide-react-native/icons/log-out';
 import Menu from 'lucide-react-native/icons/menu';
+import Package from 'lucide-react-native/icons/package';
+import Search from 'lucide-react-native/icons/search';
+import Plus from 'lucide-react-native/icons/plus';
+import Pencil from 'lucide-react-native/icons/pencil';
+import ArrowDownToLine from 'lucide-react-native/icons/arrow-down-to-line';
+import ArrowUpFromLine from 'lucide-react-native/icons/arrow-up-from-line';
 import Palette from 'lucide-react-native/icons/palette';
 import Languages from 'lucide-react-native/icons/languages';
 import User from 'lucide-react-native/icons/user';
@@ -45,14 +51,14 @@ const LUCIDE = {
   checkmark: Check, 'checkmark-circle': CircleCheck, 'chevron-back': ChevronLeft, 'chevron-forward': ChevronRight,
   close: X, 'cloud-offline': CloudOff, cube: Box, 'file-tray': Inbox, 'git-network': Network,
   'hardware-chip': Cpu, home: House, layers: Layers, 'log-in': LogIn, 'log-out': LogOut,
-  menu: Menu, palette: Palette, language: Languages, person: User,
+  menu: Menu, package: Package, search: Search, add: Plus, create: Pencil, 'stock-in': ArrowDownToLine, 'stock-out': ArrowUpFromLine, palette: Palette, language: Languages, person: User,
   notifications: Bell, options: SlidersHorizontal, pulse: Activity, refresh: RefreshCw, server: Server,
   settings: Settings, sparkles: Sparkles, 'stats-chart': ChartColumn, storefront: Store, thermometer: Thermometer,
   time: Clock, trash: Trash2, walk: Footprints, warning: TriangleAlert, water: Droplet, wifi: Wifi,
 };
 
 // Closed shapes that get a soft tint inside when the filled (non "-outline") name is asked for.
-const TINTABLE = new Set(['bulb', 'checkmark-circle', 'cube', 'home', 'notifications', 'thermometer', 'walk', 'warning', 'water']);
+const TINTABLE = new Set(['package', 'bulb', 'checkmark-circle', 'cube', 'home', 'notifications', 'thermometer', 'walk', 'warning', 'water']);
 
 const tint = (color, alpha) => {
   const hex = /^#([0-9a-f]{6})$/i.exec(color || '');

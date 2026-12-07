@@ -27,6 +27,10 @@ async function main() {
       void notifier.notify('alerts', { ...describeAlert(data), data: { screen: 'Alerts', alertId: String(data._id) } });
     }
   } });
+  // Kho: cảnh báo hàng ngoài điều kiện bảo quản (theo DHT22), sắp hết hàng, sắp hết hạn.
+  const inventory = require('./services/inventoryService').createInventory({ getLatest,
+    notify: message => { if (alerts?.notificationsEnabled() !== false) void notifier.notify('alerts', message); },
+    onChange: () => sockets?.publishInventoryChange() });
   const device = createDeviceWatchdog({
     timeoutMs: config.deviceOfflineMs,
     onOffline: ({ lastSeen }) => void notifier.notify('device', { title: 'ESP32 mất kết nối',
@@ -38,6 +42,7 @@ async function main() {
       if (!metadata?.retained) device.seen();
       watch.ingest(reading, metadata)?.catch(() => console.warn('[Store] motion event not saved; check MongoDB'));
       alerts.ingest(reading, metadata);
+      inventory.ingest(reading, metadata)?.catch?.(() => {});
     },
     onStreamBreak: () => watch.reset(),
     onReading: reading => sockets?.publishReading(reading),
@@ -45,7 +50,7 @@ async function main() {
     onStatusChange: () => sockets?.publishStatus()
   });
   const server = http.createServer(createApp(mqtt.status, config.cors, alerts, watch,
-    { auth, notifier, lanOnlyWrites: config.lanOnlyWrites, trustProxy: config.trustProxy }));
+    { auth, notifier, inventory, lanOnlyWrites: config.lanOnlyWrites, trustProxy: config.trustProxy }));
   sockets = createSocketServer(server, {
     cors: config.cors, auth, database: mongoose.connection, getLatest, leds: mqtt.leds, getQuality: alerts.quality,
     getStatus: () => {
@@ -62,7 +67,7 @@ async function main() {
     stopping = true;
     const deadline = setTimeout(() => process.exit(1), 10000);
     deadline.unref();
-    alerts.close(); device.close();
+    alerts.close(); device.close(); inventory.close();
     await Promise.allSettled([sockets.close(), mqtt.close(), closeDatabase()]);
     clearTimeout(deadline);
     process.exit(exitCode);
