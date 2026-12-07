@@ -34,7 +34,7 @@ export default function Store3D({ state }) {
   const online = Boolean(controlReady && ledState);
   useEffect(() => {
     store.current?.update({ ledGreen: ledState?.ledGreen === true, ledRed: ledState?.ledRed === true,
-      motion: reading?.motion === true, temperature: reading?.temperature, online });
+      motion: reading?.motion === true, temperature: reading?.temperature, humidity: reading?.humidity, online });
   }, [ledState, reading, online]);
 
   // Giữ hàm mới nhất cho PanResponder (được tạo một lần).
@@ -87,7 +87,7 @@ export default function Store3D({ state }) {
       scene.resize(width, height);
       store.current = scene;
       scene.update({ ledGreen: ledState?.ledGreen === true, ledRed: ledState?.ledRed === true,
-        motion: reading?.motion === true, temperature: reading?.temperature, online });
+        motion: reading?.motion === true, temperature: reading?.temperature, humidity: reading?.humidity, online });
       let last = Date.now();
       const loop = () => {
         const now = Date.now(); scene.tick(now - last); last = now;
@@ -106,7 +106,7 @@ export default function Store3D({ state }) {
       <Text selectable style={[styles.body, { fontSize: 12 }]}>Chi tiết lỗi: {String(failed)}</Text>
     </View>
       : <View style={s.stage} onLayout={e => { size.current = e.nativeEvent.layout; }} {...responder.panHandlers}
-        accessibilityLabel="Mô hình 3D cửa hàng: đèn xanh, đèn đỏ, cảm biến chuyển động và nhiệt kế">
+        accessibilityLabel="Mô hình 3D cửa hàng: đèn xanh, đèn đỏ, cảm biến chuyển động, nhiệt kế và màn hình nhiệt độ, độ ẩm">
         <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} />
       </View>}
     <Text style={[s.hint, message && { color: c.amber }]}>{message || (!online ? 'Chưa có dữ liệu mới từ ESP32: mô hình đang hiển thị đèn tắt.' : 'Kéo để xoay · Chạm vào bóng đèn để bật/tắt.')}</Text>
