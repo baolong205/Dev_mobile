@@ -9,12 +9,14 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "test": "node --test test/*.test.mjs",
+    "build:web": "node scripts/buildWeb.mjs",
     "check": "expo install --check",
     "test:backend": "node --env-file=.env scripts/verifyBackend.mjs",
     "sync:web3d": "node scripts/syncWeb3d.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/be-vietnam-pro": "^0.4.1",
+    "@expo/metro-runtime": "~58.0.18",
     "@expo/vector-icons": "^15.0.2",
     "@react-navigation/bottom-tabs": "^7.21.0",
     "@react-navigation/native": "^7.5.1",
@@ -33,10 +35,12 @@
     "expo-status-bar": "~58.0.5",
     "lucide-react-native": "^1.88.0",
     "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-svg": "15.16.0",
+    "react-native-web": "^0.21.4",
     "socket.io-client": "^4.8.4",
     "three": "^0.187.0"
   }

@@ -5,6 +5,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY src ./src
 COPY scripts ./scripts
+# Ảnh sản phẩm + ảnh nền cảm biến (/media) và bản web của app (trang chủ)
+COPY media ./media
+COPY web-app ./web-app
 USER node
 EXPOSE 3000
 # /api/health trả 503 khi MQTT/MongoDB chưa sẵn sàng; healthcheck chỉ coi 200 là khỏe.

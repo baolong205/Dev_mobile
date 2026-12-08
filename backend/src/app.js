@@ -31,6 +31,17 @@ function createApp(mqttStatus = () => ({ connected: false, subscribed: false }),
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   } };
+  // Bản web của app mobile (build bằng `npm run build:web` trong mobile/) ở trang chủ; React Native Web dùng
+  // style nội tuyến nên CSP của phần này cho phép 'unsafe-inline' cho style.
+  const appDir = require('node:path').join(__dirname, '..', 'web-app');
+  const appHeaders = { setHeaders(res) {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  } };
+  if (require('node:fs').existsSync(require('node:path').join(appDir, 'index.html'))) app.use(express.static(appDir, appHeaders));
+  // Dashboard web cũ (Tabler) vẫn mở được ở /classic.
+  app.get('/classic', (_req, res) => { webHeaders.setHeaders(res); res.sendFile(require('node:path').join(__dirname, 'web', 'index.html')); });
   app.use(express.static(require('node:path').join(__dirname, 'web'), webHeaders));
   // Three.js cho mô hình cửa hàng 3D trên web (CSP không cho tải script từ CDN).
   app.use('/vendor', express.static(require('node:path').dirname(require.resolve('three')), webHeaders));

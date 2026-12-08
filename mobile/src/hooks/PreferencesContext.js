@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
+import { storage as SecureStore } from '../services/storage';
 import { applyTheme, PALETTES } from '../constants/theme';
 import { LANGUAGES, setLanguage } from '../i18n.js';
 

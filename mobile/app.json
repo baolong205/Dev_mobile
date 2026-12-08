@@ -41,6 +41,12 @@
     "icon": "./assets/icon.png",
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "851ac7cb-d77d-4248-a0b6-534b0dc9a240"
+      }
+    },
+    "owner": "hoangdtntaluoi"
   }
 }

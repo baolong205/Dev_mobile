@@ -60,3 +60,7 @@ Desktop.ini
 
 # Firmware build output for the Wokwi VS Code simulator
 esp32/wokwi/build/
+
+# Bản web build sẵn của app (assets của Expo nằm trong thư mục tên node_modules)
+!backend/web-app/**/node_modules/
+!backend/web-app/**/build/
