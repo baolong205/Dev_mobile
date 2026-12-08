@@ -7,3 +7,6 @@ logs/
 .env.*
 !.env.example
 *.log
+# Thư mục native do "expo prebuild" sinh ra (build APK cục bộ)
+/android
+/ios

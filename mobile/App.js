@@ -18,7 +18,7 @@ import AlertNotice from './src/components/AlertNotice';
 import { colors as c } from './src/constants/theme';
 import { AuthProvider, useAuth } from './src/hooks/AuthContext';
 import LoginScreen from './src/screens/LoginScreen';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import AppBackground from './src/components/AppBackground';
 import { onNotificationOpened } from './src/services/notifications';
 import { useFonts } from 'expo-font';
@@ -81,7 +81,8 @@ function MainApp() {
         onMenu={() => setMenuOpen(true)} onNavigate={navigate} /> : null}
       <NavigationContainer ref={navigationRef} initialState={navState.current} onReady={sync}
         onStateChange={value => { navState.current = value; sync(); }}
-        theme={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: c.primary, background: 'transparent', card: c.card, text: c.text, border: c.border } }}><Tabs.Navigator backBehavior="history" tabBar={props => <BottomTabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}>
+        // Trên web các tab không hiện vẫn nằm chồng bên dưới: nền tab phải đục, không trong suốt như trên điện thoại.
+        theme={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: c.primary, background: 'transparent', card: c.card, text: c.text, border: c.border } }}><Tabs.Navigator backBehavior="history" tabBar={props => <BottomTabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: Platform.OS === 'web' ? c.background : 'transparent' } }}>
         {/* 4 tab hiện trên thanh dưới; Cài đặt (mở từ thanh trên/menu) và Chi tiết cảm biến là màn ẩn. */}
         <Tabs.Screen name="Dashboard" component={DashboardScreen} options={{ title: t('Trang chủ') }} />
         <Tabs.Screen name="Store" component={StoreScreen} options={{ title: t('Cửa hàng') }} />
